@@ -11,6 +11,7 @@ ChatUI 1.00 on top of GS App Frame 3.12, released.
 
 ### Features
 
+- **cui**: Add setTitleShift() to calibrate the top bar title ([`c6cde310`](https://github.com/zzChumo/GAF/commit/c6cde3106b3f6415096d9620d06bfbd0c444846c))
 - **cui**: Make the top-bar title shift tunable and add measureTopBar() ([`291a7ceb`](https://github.com/zzChumo/GAF/commit/291a7cebe6ccbe507630c3f24aad80329d5b04b8))
 - **CUI-V3**: Add the wide-screen two-column layout as a responsive breakpoint ([`6b9ce9f3`](https://github.com/zzChumo/GAF/commit/6b9ce9f3acf72782025680d97afa02ec81857f90))
 - **CUI-V3**: Merge GAF 3.12 framework updates into ChatUI 1.00 ([`a4a40cc3`](https://github.com/zzChumo/GAF/commit/a4a40cc3a6769cc2de41649dd48981b8a86b6860))

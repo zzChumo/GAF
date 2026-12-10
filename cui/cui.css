@@ -119,17 +119,30 @@ ul.top a.menu {
     line-height: 1;
 }
 
-/* The webfont sits ~1.5px below the icon glyphs inside its line box; nudge it back with
-   an adjustable custom property so it can be tuned per font stack:
-   html { --cui-topbar-title-shift: -2px; } */
+/* Optical centring without a magic number: trim the title's line box to its cap
+   height and baseline, so `align-items: center` centres the glyph band the browser
+   measured, not a guess. Engines without `text-box` fall back to a proportional
+   nudge (em-based, so it scales with the font size instead of the DPI).
+   `--cui-topbar-title-shift` stays as an escape hatch for other font stacks. */
 ul.top a.top {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     padding: 15px;
     font-size: 23px;
+}
+
+ul.top a.top > span {
+    display: block;
     line-height: 1;
     position: relative;
-    top: var(--cui-topbar-title-shift, -1.5px);
+    top: var(--cui-topbar-title-shift, 0px);
+    text-box: trim-both cap alphabetic;
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+    ul.top a.top > span {
+        top: var(--cui-topbar-title-shift, -0.065em);
+    }
 }
 
 /* ---- CUI Theme Overrides for GAF Core Components ------------------------- */
