@@ -510,7 +510,7 @@
             }
 
             div.sidenavimage{
-                padding-left: 5px;
+                padding-left: 30px;
             }
 
             .material-icons {
@@ -1106,6 +1106,14 @@
                     background-color: transparent;
                     box-shadow: none;
                 }
+
+                ul.bottom li.bottom > a:first-child{
+                    display: none;
+                }
+
+                ul.bottom li.bottom > a:nth-child(2){
+                    background: rgb(185, 255, 237);
+                }
             }
 
             @media screen and (min-width:680px) and (prefers-color-scheme: dark){
@@ -1124,6 +1132,10 @@
 
                 ul.bottom{
                     background-color: transparent;
+                }
+
+                ul.bottom li.bottom > a:nth-child(2){
+                    background: #2c4e46;
                 }
 
                 article{
