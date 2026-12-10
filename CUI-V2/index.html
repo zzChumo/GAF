@@ -6,11 +6,18 @@
     <head>
         <title>GS Design Demo</title>
         <style>
+            html, body{
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+
             body{
                 font-family: "Google Sans";
-                margin: 0;
                 letter-spacing: 2px;
-                overflow: hidden;
+                position: relative;
             }
 
             a.z:hover {
@@ -162,7 +169,7 @@
     		    background-color: #fff;
                 position: fixed;
                 bottom: 0;
-                top: 20;
+                left: 0;
                 width: 100%;
                 box-shadow: 0px 3px 8px 3px #00000066;
                 letter-spacing: 0px;
@@ -415,11 +422,23 @@
                 font-weight: normal;
             }         
             
+            .page-viewport{
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                overflow: hidden;
+            }
+
             article{
                 position: absolute;
                 width: 100%;
                 height: 100%;
                 box-sizing: border-box;
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding-bottom: 70px;
                 -webkit-transition: all 0.5s ease-in-out;
                 transition: all 0.5s ease-in-out;
                 top: 0;
@@ -447,6 +466,7 @@
             
             a.setting-a{
                 width: 100%;
+                box-sizing: border-box;
                 display: block;
                 text-align: left;
                 padding-top: 15px;
@@ -461,8 +481,8 @@
                 padding-bottom: 3px;
             }
         </style>
-        <script src="jquery.min.js"></script>
         <script>
+            var normal_title = document.title;
             document.addEventListener('visibilitychange',function(){
                 if(document.visibilityState=='hidden'){
                     normal_title=document.title;
@@ -479,11 +499,13 @@
                 window.location.reload();
             }    //网页刷新模块
 
-            $(document).ready(function(){
-                $("#flip").click(function(){
-                    $("#panel").slideToggle("slow");
-                });
-            });    //jQuery滑动模块，使用前请先自行添加jQuery的script标签
+            if (typeof $ !== 'undefined') {
+                $(document).ready(function(){
+                    $("#flip").click(function(){
+                        $("#panel").slideToggle("slow");
+                    });
+                });    //jQuery滑动模块，使用前请先自行添加jQuery的script标签
+            }
 
             function adjustIframe(){
                 var ifm= document.getElementById("bi_iframe");
@@ -549,6 +571,7 @@
         <ul class="bottom">
             <li class="bottom"><a onclick="message()" class="material-iconstop" id="message-icon">question_answer</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a onclick="people()" id="people-icon" class="material-iconstop">account_circle</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="material-iconstop" onclick="settings()" id="settings-icon">settings</a></li>
         </ul>
+        <div class="page-viewport">
         <article id="message">
             <br>
             <br>
@@ -602,5 +625,6 @@
                 Copyright 2017-2022 GS Team
             </a>
         </article>
+        </div>
     </body>
 </html>
