@@ -1,69 +1,42 @@
-# 更新日志
+# GS App Frame (GAF) Changelog
 
-本项目版本号形如 `<GAF 版本>-<CUI 版本>_<开发阶段>`，例如 `3.12-1.00_release`
-表示「基于 GS App Frame 3.12 的 ChatUI 1.00，发布阶段」。
+All notable changes to GAF and its ChatUI (CUI) component layer are documented here.
+Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
+`scripts/generate-changelog.py` — regenerate it instead of editing by hand.
+
+Versions follow `<GAF version>-<CUI version>_<stage>`, e.g. `3.12-1.00_release` is
+ChatUI 1.00 on top of GS App Frame 3.12, released.
 
 ## [3.12-1.00_release] - 2026-12-10
 
-首个带更新日志的版本，记录相对 `89d0416` 的全部改动。
+### Features
 
-### 新增
+- **CUI-V3**: Add the wide-screen two-column layout as a responsive breakpoint ([`6b9ce9f3`](https://github.com/zzChumo/GAF/commit/6b9ce9f3acf72782025680d97afa02ec81857f90))
+- **CUI-V3**: Merge GAF 3.12 framework updates into ChatUI 1.00 ([`a4a40cc3`](https://github.com/zzChumo/GAF/commit/a4a40cc3a6769cc2de41649dd48981b8a86b6860))
+- **CUI-V2**: Replace static mock with the GAF CUI shell extracted from the zzChat APK ([`f468017e`](https://github.com/zzChumo/GAF/commit/f468017e7a9599cae2f017bc24dbdd818ae88b44))
 
-- **模块化组件库**：拆出 `gaf/`（核心框架）与 `cui/`（ChatUI 衍生层）两个目录，各自提供独立的
-  `.css` 与 `.js`，字体集中托管在 `gaf/fonts/`。统一以 `GAF.init()` / `CUI.init()` 初始化。
-- **`GAF.alert()`**：弹窗改为运行时由 JS 创建，支持标题、纯文本 / 富文本、自定义按钮与关闭回调；
-  遮罩层与弹窗节点按需生成、关闭即移除，页面不再堆放 `.gafalert` 标记。支持点遮罩关闭与 `Esc` 关闭。
-- **大屏模式改为可选**：仅在 `CUI.init({ wideMode: true })` 后启用 ≥680px 的双栏布局，
-  未声明时宽屏仍为单栏底栏分页。
-- **宽屏右侧面板可切换**：底栏「联系人 / 设置」图标切换右侧面板，左侧消息区常驻。
-- **资源版本串**：演示页的 CSS / JS 引用带 `?v=` 版本串，普通刷新即可拿到最新样式。
+### Bug Fixes
 
-### 修复
+- **gaf,cui**: Put the top-bar title on the icon axis in both demos ([`1bd3db77`](https://github.com/zzChumo/GAF/commit/1bd3db77b19878927f9617fc5e10cd7057814a1b))
+- **gaf,cui**: Align top bar title and build dialogs from JavaScript ([`385e9565`](https://github.com/zzChumo/GAF/commit/385e9565484378603c0d2a12d7294d6791d80cf1))
+- **CUI-V3,V3**: Layer backdrop/alert above sidenav, cap alert width, and support backdrop dismiss ([`4157e7fe`](https://github.com/zzChumo/GAF/commit/4157e7fef42f7789c10e7e3607795b3f41ef7fd1))
+- **CUI-V3**: Center right-pane hint text across wide viewports ([`7304a23e`](https://github.com/zzChumo/GAF/commit/7304a23e778b597a68a512254fd1dfb6a2c6ee5d))
+- **CUI-V3**: Align top bar icons, equalize bottom spacing, and switch right pane on tab click ([`2b52173c`](https://github.com/zzChumo/GAF/commit/2b52173c76fedfdd6ddda2dff4485e617ca62acb))
+- **CUI-V3**: Blend wide top bar, align more_vert icon, and keep bottom corners unclipped ([`ecffd805`](https://github.com/zzChumo/GAF/commit/ecffd805da95d41d61ac5453ff5aceaa4e742d6c))
+- **CUI-V2**: Clip off-screen tab pages inside a fixed viewport container ([`8829a71a`](https://github.com/zzChumo/GAF/commit/8829a71a7ef86620cf8d41d3cad54a2841510e14))
 
-- 顶栏标题与 Material 图标不在同一横轴 —— 100% 与 125% 缩放下均已对齐到同一轴线。
-- `V3/` 顶栏用 `float` 布局导致标题与 `☰` 基线错位。
-- `V3/` 常驻侧栏时顶栏右侧溢出约 247px。
-- 弹窗被侧边栏遮挡、关闭弹窗后遮罩残留或误关侧栏遮罩（重排 `z-index` 层级并修正关闭时序）。
-- 弹窗在宽屏下过宽：增加 `max-width: 460px`。
-- 宽屏右栏提示文字不居中，及 800–950px 区间下的异常换行。
-- 顶栏 `⋮` 与 `☰` 图标高度、基线不一致。
-- 底栏图标上方留白大于下方，改为上下等距。
-- 点击底栏选项后右侧内容不跟随切换。
-- 侧边栏顶部图标偏左，未与标题对齐。
-- 深色宽屏右侧出现浅色滚动条轨道。
+### Refactoring
 
-### 重构
+- Modularize GAF and CUI into standalone CSS/JS libraries with opt-in wide mode ([`13116650`](https://github.com/zzChumo/GAF/commit/131166502a8d761e20c73e97932732d8522b44e2))
+- Rename CUI-V2 to CUI-V3 ([`9f51b6bf`](https://github.com/zzChumo/GAF/commit/9f51b6bf108b9a1a596729d98360eb48620aea8d))
+- Split demos into V3/ and CUI-V2/ directories ([`9d0a5c9f`](https://github.com/zzChumo/GAF/commit/9d0a5c9f496ad6dc50c4671f0a2e2de35b04963b))
 
-- 目录整理：`Demo.html` → `V3/`，ChatUI 演示 → `CUI-V3/`。
-- 用从 zzChat 安装包中抢救出来的 CUI 外壳替换原有静态占位页。
-- 合并 GAF 3.12 的框架增量：`cursor` 交互修正、下拉菜单层级、侧栏滚动条、`gaf-drop` 组件等。
-- 清理演示页中重复的 CSS 规则；顶栏选择器收敛为 `#topul` 与 `html.gaf-pinned-nav` 作用域，
-  避免污染宿主页面的 `ul` / `li`。
-- 移除 jQuery 依赖与页面内联的弹窗标记。
+### Styles
 
-### 文档与其他
+- **cui**: Vertically align top bar title with icon buttons ([`746d071b`](https://github.com/zzChumo/GAF/commit/746d071b9cc0b2a1bb5d2dbba78a145b84f14276))
+- **CUI-V3**: Hide first bottom-bar tab on wide screens and align sidenav icon ([`4ef47ab9`](https://github.com/zzChumo/GAF/commit/4ef47ab942d131908f335b8e5bfedf305d65b92d))
+- **CUI-V3**: Use 2% horizontal margins on the wide right pane ([`7960cf39`](https://github.com/zzChumo/GAF/commit/7960cf39a1b685ed270fda25a2bdffc610b65c70))
 
-- `README.md` 重写：目录结构，以及 `GAF.init()` / `CUI.init()` / `GAF.alert()` 的用法示例。
-- 许可证由 MIT 变更为 **WTFPL v2**。
+### Miscellaneous
 
-### 提交
-
-| 提交 | 说明 |
-| --- | --- |
-| `9d0a5c9` | 拆分演示目录为 `V3/` 与 `CUI-V2/` |
-| `8829a71` | 修复分页溢出 |
-| `f468017` | 用 zzChat 安装包中的 CUI 外壳替换静态演示 |
-| `915e3cd` | 许可证改为 WTFPL |
-| `9f51b6b` | `CUI-V2` → `CUI-V3` |
-| `a4a40cc` | 合并 GAF 3.12 框架更新 |
-| `6b9ce9f` | 宽屏双栏布局 |
-| `ecffd80` | 宽屏顶栏融合、`⋮` 对齐、卡片圆角 |
-| `2b52173` | 顶栏图标与底栏留白、底栏切换右侧面板 |
-| `7304a23` | 右栏提示文字居中 |
-| `7960cf3` | 右栏外边距改为百分比 |
-| `4ef47ab` | 宽屏隐藏首个底栏图标、侧栏图标对齐 |
-| `4157e7f` | 弹窗层级、宽度与遮罩关闭 |
-| `1311665` | 拆分 GAF / CUI 为独立 CSS、JS 模块 |
-| `746d071` | 顶栏标题垂直对齐（首次尝试） |
-| `385e956` | 顶栏标题对齐、弹窗改为 JS 调用 |
-| `1bd3db7` | 两个演示页顶栏标题对齐到图标轴线 |
+- Relicense from MIT to WTFPL ([`915e3cdf`](https://github.com/zzChumo/GAF/commit/915e3cdf3aff8fe9edfba0646c43bf4763e15d3e))
