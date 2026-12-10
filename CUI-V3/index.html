@@ -444,7 +444,7 @@
                 height: 100%;
                 width: 240px;
                 position: fixed;
-                z-index: 114515;
+                z-index: 114516;
                 top: 0;
                 left: -260px;
                 background-color: #f7f8f3;
@@ -536,10 +536,12 @@
                 margin: auto;
                 padding: 20px;
                 width: 60%;
+                max-width: 460px;
+                box-sizing: border-box;
                 left: 50%;
                 top: 43%;
                 transform: translate(-50%,-50%);
-                z-index: 114515;
+                z-index: 114518;
                 background: #d5f6f1;
                 box-shadow: 0px 3px  3px #00000066;
             }
@@ -1223,31 +1225,44 @@
             }    //网页刷新模块
 
 
+            var _fadeTimers = {};
+
             function fadeIn(element,speed){     //淡入
-                if(document.getElementById(element).style.opacity !=1){
+                var el = document.getElementById(element);
+                if (_fadeTimers[element]) { clearInterval(_fadeTimers[element]); delete _fadeTimers[element]; }
+                if(el.style.opacity != 1){
                     var speed = speed || 30 ;
-                    var num = 0;
-                    var st = setInterval(function(){
+                    var num = parseFloat(el.style.opacity || 0) * 10;
+                    _fadeTimers[element] = setInterval(function(){
                         num++;
-                        document.getElementById(element).style.opacity = num / 10 ;
+                        el.style.opacity = num / 10 ;
                         if(num>=10)  {
-                            clearInterval(st);
+                            clearInterval(_fadeTimers[element]);
+                            delete _fadeTimers[element];
                         }
                     },speed);
                 }  
             }
 
-            function fadeOut(element,speed){      //淡出
-                if(document.getElementById(element).style.opacity !=0){
+            function fadeOut(element,speed,onDone){      //淡出
+                var el = document.getElementById(element);
+                if (_fadeTimers[element]) { clearInterval(_fadeTimers[element]); delete _fadeTimers[element]; }
+                if(el.style.opacity != 0){
                     var speed = speed || 30 ;
-                    var num = 10;
-                    var st = setInterval(function(){
-                    num--;
-                    document.getElementById(element).style.opacity = num / 10 ;
-                    if(num<=0)  { 
-                        clearInterval(st);
-                    }
+                    var num = (el.style.opacity === '' ? 1 : parseFloat(el.style.opacity)) * 10;
+                    _fadeTimers[element] = setInterval(function(){
+                        num--;
+                        if(num <= 0){
+                            el.style.opacity = 0;
+                            clearInterval(_fadeTimers[element]);
+                            delete _fadeTimers[element];
+                            if(onDone) onDone();
+                        }else{
+                            el.style.opacity = num / 10;
+                        }
                     },speed);
+                }else if(onDone){
+                    onDone();
                 }
             }
         
@@ -1257,44 +1272,65 @@
                     console.log(new Date().getTime());
                 }    //1000(ms)=1s
             }
+
+            function isNavOpen(){
+                return document.getElementById('mySidenav').style.left === '0px' || document.getElementById('mySidenav').style.left === '0';
+            }
         
             function openNav(){
-                document.getElementById('alertground').style.display='block';
+                var ground = document.getElementById('alertground');
+                ground.style.zIndex='114515';
+                ground.style.display='block';
                 fadeIn('alertground',20);
                 document.getElementById('mySidenav').style.left='0';
             }
 
             function closeNav(){
                 document.getElementById('mySidenav').style.left='-260px';
-                fadeOut('alertground',10)
-                document.getElementById('alertground').style.display='none';
+                fadeOut('alertground',10,function(){
+                    document.getElementById('alertground').style.display='none';
+                });
             }    //侧边栏模块
         
             function alertOpen(id){     //此处的id指gafalert的id，如上面CSS中的alert1，下同
+                var ground = document.getElementById('alertground');
+                ground.style.zIndex='114517';
+                ground.style.display='block';
                 document.getElementById(id).style.display='block';
-                document.getElementById('alertground').style.display='block';
                 fadeIn(id,20);
                 fadeIn('alertground',20);
             }
         
             function alertClose(id){
-                fadeOut(id,20);
-                fadeOut('alertground',20);
-                document.getElementById(id).style.display='none';
-                document.getElementById('alertground').style.display='none';
+                fadeOut(id,15,function(){
+                    document.getElementById(id).style.display='none';
+                });
+                if(isNavOpen()){
+                    document.getElementById('alertground').style.zIndex='114515';
+                }else{
+                    fadeOut('alertground',15,function(){
+                        document.getElementById('alertground').style.display='none';
+                        document.getElementById('alertground').style.zIndex='114515';
+                    });
+                }
             }
 
             function alertSideClose(id){
-                if(document.documentElement.clientWidth>800){
-                    fadeOut(id,20);
-                    fadeOut('alertground',20);
-                    document.getElementById(id).style.display='none';
-                    document.getElementById('alertground').style.display='none';
-                }else{
-                    fadeOut(id,20);
-                    document.getElementById(id).style.display='none';
+                alertClose(id);
+            }   //当gafalert位于侧边栏时保留该入口以兼容旧调用
+
+            function backdropClick(){
+                var alerts = document.querySelectorAll('.gafalert');
+                for(var i = 0; i < alerts.length; i++){
+                    if(getComputedStyle(alerts[i]).display !== 'none'){
+                        alertClose(alerts[i].id);
+                        return;
+                    }
                 }
-            }   //当gafalert位于侧边栏时请调用alertSideClose而非alertClose
+                if(isNavOpen()){
+                    closeNav();
+                }
+            }
 
             var timeoutID;
             
@@ -1478,7 +1514,7 @@
                 }),t
             });
         </script>
-        <div id="alertground"></div>
+        <div id="alertground" onclick="backdropClick()"></div>
         <div id="alert1" class="gafalert">
             <div>提示</div>
             <p>这是一个 GAF Alert 弹窗示例。</p>
