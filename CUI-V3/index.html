@@ -165,26 +165,28 @@
                 letter-spacing: 1px;
             }
 		
-		    ul.top{
-    		    list-style-type: none;
-	    	    margin: 0;
-		        padding: 0;
-		        overflow: hidden;
-    		    background-color: #fff;
+            ul.top{
+                list-style-type: none;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+                background-color: #fff;
                 position: fixed;
                 top: 0;
                 width: 100%;
+                display: flex;
+                align-items: center;
                 /*box-shadow: 0px 3px  3px #00000066;*/
                 letter-spacing: 0px;
                 z-index: 114514;
             }
 
             ul.bottom {
-    		    list-style-type: none;
-	    	    margin: 0;
-		        padding: 0;
-		        overflow: hidden;
-    		    background-color: #f2fffd;
+                list-style-type: none;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+                background-color: #f2fffd;
                 position: fixed;
                 bottom: 0;
                 left: 0;
@@ -198,13 +200,17 @@
                 text-align: center;
             }
 		
-		    li.top {
-		        float: left;
-		    }
+            li.top {
+                display: flex;
+                align-items: center;
+            }
 
             li.bottom {
-		        text-align: center;
-		    }
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 48px;
+            }
 		
 		    li a, .dropbtn {    /*注意：如果你使用中文标题，请将下文li标签中a标签中的class属性删除，使用英文标题请忽略此注释*/
     		    display: inline-block;
@@ -1002,18 +1008,28 @@
 		        z-index: 1;
             }
 
-            /* ---- 宽屏（平板 / 横屏）：左消息卡片 + 右频道栏，替代窄屏的底栏分页 ---- */
-            .top-more{
+            /* ---- 宽屏（平板 / 横屏）：左消息卡片 + 右侧可切联系人/关于 ---- */
+            li.top-more{
                 display: none;
             }
 
-            ul.top a.material-iconstop{
+            ul.top a.material-iconstop,
+            ul.top a.menu{
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
                 color: #555;
-                margin-top: 0;
-                margin-bottom: 0;
+                margin: 0;
                 padding: 15px 20px;
                 font-size: 24px;
-                line-height: 27px;
+                line-height: 1;
+            }
+
+            ul.top a.top{
+                display: inline-flex;
+                align-items: center;
+                padding: 15px;
+                line-height: 1;
             }
 
             @media screen and (min-width:680px){
@@ -1027,38 +1043,52 @@
 
                 article{
                     width: 67%;
-                    height: calc(100% - 144px);
-                    top: 68px;
+                    height: calc(100% - 126px);
+                    top: 62px;
                     margin-left: 20px;
                     border-radius: 20px;
                     background: #fff;
                 }
 
-                /* 分页靠 JS 写内联 display 切换，宽屏下两栏必须同时在场，
-                   所以用 !important 压过内联样式，避免切换把右栏藏掉 */
+                /* 分页靠 JS 写内联 display 切换，宽屏下左栏常驻消息，
+                   右栏在联系人(#people)与关于(#settings)之间切换 */
                 #message{
                     display: block !important;
                     left: 0;
                     z-index: 0;
                 }
 
-                #people{
-                    display: block !important;
+                #people,
+                #settings{
                     width: 30%;
                     right: 0;
+                    left: auto;
                     margin-left: 0;
                     background: transparent;
+                }
+
+                #people{
+                    display: block !important;
                 }
 
                 #settings{
                     display: none !important;
                 }
 
-                .top-more{
-                    display: block;
+                body.wide-tab-settings #people{
+                    display: none !important;
+                }
+
+                body.wide-tab-settings #settings{
+                    display: block !important;
+                }
+
+                li.top-more{
+                    display: flex;
                 }
 
                 ul.bottom{
+                    background-color: transparent;
                     box-shadow: none;
                 }
             }
@@ -1072,33 +1102,38 @@
                     background: #000;
                 }
 
-                ul.top a.material-iconstop{
+                ul.top a.material-iconstop,
+                ul.top a.menu{
                     color: #bfeee2;
                 }
 
                 ul.bottom{
-                    background-color: #000;
+                    background-color: transparent;
                 }
 
                 article{
                     background: #111;
                 }
 
-                #people{
+                #people,
+                #settings{
                     background: transparent;
                 }
 
-                #people::-webkit-scrollbar-track{
+                #people::-webkit-scrollbar-track,
+                #settings::-webkit-scrollbar-track{
                     background-color: #000;
                 }
 
-                #people::-webkit-scrollbar-thumb{
+                #people::-webkit-scrollbar-thumb,
+                #settings::-webkit-scrollbar-thumb{
                     background-color: #444;
                 }
             }
             
             a.setting-a{
                 width: 100%;
+                box-sizing: border-box;
                 display: block;
                 text-align: left;
                 padding-top: 15px;
@@ -1247,6 +1282,8 @@
             }
 
             function message(){
+                document.body.classList.remove('wide-tab-settings');
+                var fabBottom = window.innerWidth >= 680 ? '85px' : '-2px';
                 if (window.matchMedia('(prefers-color-scheme: dark)').matches){
                     var q=document.documentElement.scrollTop=0;
                     //document.getElementById('message').style.top=0;
@@ -1255,7 +1292,7 @@
                     document.getElementById('message-icon').style.background='#2c4e46';
                     document.getElementById('people-icon').style.background='#00000000';
                     document.getElementById('settings-icon').style.background='#00000000';
-                    document.getElementById('add-icon').style.bottom='-2px';
+                    document.getElementById('add-icon').style.bottom=fabBottom;
                 }else{
                     var q=document.documentElement.scrollTop=0;
                     //document.getElementById('message').style.top=0;
@@ -1264,11 +1301,12 @@
                     document.getElementById('message-icon').style.background='rgb(185, 255, 237)';
                     document.getElementById('people-icon').style.background='#00000000';
                     document.getElementById('settings-icon').style.background='#00000000';
-                    document.getElementById('add-icon').style.bottom='-2px';
+                    document.getElementById('add-icon').style.bottom=fabBottom;
                 }
             }
             
             function people(){
+                document.body.classList.remove('wide-tab-settings');
                 if (window.matchMedia('(prefers-color-scheme: dark)').matches){
                     document.getElementById('message').style.display="none";
 	    	        //document.getElementById('message').style.top="-100px";
@@ -1293,6 +1331,7 @@
             }
             
             function settings(){
+                document.body.classList.add('wide-tab-settings');
                 if (window.matchMedia('(prefers-color-scheme: dark)').matches){
                     document.getElementById('message').style.display='none';
 	    	        document.getElementById('people').style.display='none';
@@ -1426,8 +1465,8 @@
             <div class="alerta"><a onpointerdown="ripplet(arguments[0])" onClick="alertSideClose('alert2')">关闭</a></div>
         </div>
         <ul class="top">
-            <li class="top"><a onpointerdown="ripplet(arguments[0])" class="menu" onclick="openNav()">&#9776;</a></li>
-            <li class="top top-more"><a onpointerdown="ripplet(arguments[0])" style="margin-top: -1px;" class="menu material-iconstop" onclick="alertOpen('alert2')">more_vert</a></li>
+            <li class="top"><a onpointerdown="ripplet(arguments[0])" class="menu material-iconstop" onclick="openNav()">menu</a></li>
+            <li class="top top-more"><a onpointerdown="ripplet(arguments[0])" class="menu material-iconstop" onclick="alertOpen('alert2')">more_vert</a></li>
             <li class="top"><a class="top">GS App Frame</a></li><!--标题-->
         </ul>
         <div id="mySidenav" class="sidenav">
@@ -1445,11 +1484,9 @@
                 <a onpointerdown="ripplet(arguments[0])" onclick="message()" class="material-iconstop" id="message-icon">
                     question_answer
                 </a>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 <a onclick="people()" onpointerdown="ripplet(arguments[0])" id="people-icon" class="material-iconstop">
                     account_circle
                 </a>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                 <a class="material-iconstop" onpointerdown="ripplet(arguments[0])" onclick="settings()" id="settings-icon">
                     settings
                 </a>
