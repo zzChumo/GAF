@@ -39,4 +39,5 @@ ChatUI 1.00 on top of GS App Frame 3.12, released.
 
 ### Miscellaneous
 
+- **demo**: Refetch assets under a new version tag ([`3892a1f7`](https://github.com/zzChumo/GAF/commit/3892a1f73056ecb2851a737e6dc4bdc99f022f63))
 - Relicense from MIT to WTFPL ([`915e3cdf`](https://github.com/zzChumo/GAF/commit/915e3cdf3aff8fe9edfba0646c43bf4763e15d3e))
