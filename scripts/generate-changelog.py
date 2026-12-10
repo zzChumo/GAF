@@ -60,8 +60,8 @@ All notable changes to GAF and its ChatUI (CUI) component layer are documented h
 Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
 `scripts/generate-changelog.py` — regenerate it instead of editing by hand.
 
-Versions follow `<GAF version>-<CUI version>_<stage>`, e.g. `3.12-1.00_release` is
-ChatUI 1.00 on top of GS App Frame 3.12, released.
+Versions follow `<GAF version>-<CUI version>_<stage>`: `3.12-1.00_Alpha` is ChatUI 1.00
+on top of GS App Frame 3.12, alpha stage.
 """
 
 
