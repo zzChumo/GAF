@@ -1,0 +1,501 @@
+/* ==========================================================================
+   GS App Frame — ChatUI (CUI) Component Layer (depends on gaf/gaf.css)
+   Version: 3.12-1.00_release | WTFPL v2
+   ========================================================================== */
+
+/* ---- Top & Bottom Navigation Bars ---------------------------------------- */
+ul.top {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #fff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0px;
+    z-index: 114514;
+}
+
+ul.bottom {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #f2fffd;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    letter-spacing: 0px;
+    z-index: 114514;
+}
+
+li.top {
+    display: flex;
+    align-items: center;
+}
+
+li.top-more {
+    display: none;
+}
+
+li.bottom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 48px;
+}
+
+li a,
+.dropbtn {
+    display: inline-block;
+    color: #555;
+    text-align: center;
+    padding: 15px;
+    text-decoration: none;
+    font-size: 19px;
+    cursor: default;
+}
+
+li a:hover,
+.dropdown:hover,
+.dropbtn {
+    background-color: #00000000;
+}
+
+a.material-iconstop {
+    font-family: 'Material Icons';
+    display: inline-block;
+    color: #00201a;
+    font-size: 24px;
+    text-align: center;
+    margin-top: 13px;
+    margin-bottom: 13px;
+    padding: 7px 20px;
+    text-decoration: none;
+    border-radius: 50px;
+}
+
+a.material-iconstop:hover {
+    background-color: #00000033;
+}
+
+a.top {
+    display: inline-block;
+    color: #00ccaa;
+    font-size: 23px;
+    text-align: center;
+    padding: 16px 15px;
+    text-decoration: none;
+}
+
+a.menu {
+    font-size: 22px;
+    border-radius: 50px;
+    margin-top: -1px;
+    padding-left: 20px;
+    padding-right: 20px;
+    cursor: pointer;
+}
+
+a.menu:hover {
+    background-color: #00000033;
+    color: #333;
+}
+
+ul.top a.material-iconstop,
+ul.top a.menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    margin: 0;
+    padding: 15px 20px;
+    font-size: 24px;
+    line-height: 1;
+}
+
+ul.top a.top {
+    display: inline-flex;
+    align-items: center;
+    padding: 15px;
+    line-height: 1;
+}
+
+/* ---- CUI Theme Overrides for GAF Core Components ------------------------- */
+.dropdown-content {
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+}
+
+a.float {
+    padding: 15px;
+    color: #00201a;
+    background: #0dfedc;
+    border: 0 solid;
+    border-radius: 17px;
+    box-shadow: 0px 3px 7px #00000044;
+    font-size: 25px;
+    font-family: 'Material Icons';
+    z-index: 114513;
+    bottom: 85px;
+    right: 30px;
+    transition: all 0.3s ease-in-out;
+    cursor: pointer;
+}
+
+a.float:hover {
+    color: #00201a;
+    background: #0bdcba;
+}
+
+a.zcantuse {
+    padding: 10px 20px;
+    box-shadow: 0px 3px 3px #00000066;
+    border-radius: 3px;
+}
+
+.gafalert {
+    width: 60%;
+}
+
+@media screen and (max-width:800px) {
+    .gafalert {
+        width: 80%;
+    }
+
+    input.gaf {
+        width: 90%;
+        margin-left: -10px;
+    }
+}
+
+@media screen and (min-width:800px) {
+    input.gaf {
+        margin-left: -10px;
+        width: 90%;
+    }
+}
+
+/* ---- Tab Panes & Settings List ------------------------------------------- */
+article {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    -webkit-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+    top: 0;
+}
+
+#message {
+    display: block;
+    left: 0;
+    z-index: 0;
+}
+
+#people {
+    display: none;
+    overflow-y: scroll;
+    z-index: 1;
+}
+
+#settings {
+    display: none;
+    z-index: 1;
+}
+
+#people::-webkit-scrollbar-track,
+#settings::-webkit-scrollbar-track,
+#message::-webkit-scrollbar-track {
+    background-color: #f7f8f3;
+}
+
+#people::-webkit-scrollbar,
+#settings::-webkit-scrollbar {
+    width: 3px;
+}
+
+#message::-webkit-scrollbar {
+    width: 0px;
+}
+
+#people::-webkit-scrollbar-thumb,
+#settings::-webkit-scrollbar-thumb,
+#message::-webkit-scrollbar-thumb {
+    background-color: #00000033;
+    border-radius: 50px;
+}
+
+a.setting-a {
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+    text-align: left;
+    padding: 15px 30px;
+    letter-spacing: 1px;
+}
+
+a.setting-a:hover {
+    background: none;
+}
+
+a.setting-a div {
+    font-size: x-small;
+    padding-bottom: 3px;
+}
+
+/* ---- Light / Dark Palette ------------------------------------------------ */
+@media (prefers-color-scheme: light) {
+    div.head {
+        background: #00000000;
+    }
+
+    a.setting-a,
+    a.setting-a:hover {
+        color: #333;
+    }
+
+    #message-icon {
+        color: #00201a;
+        background: rgb(185, 255, 237);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .bg {
+        background: #000;
+    }
+
+    a.material-iconstop {
+        color: #bfeee2;
+    }
+
+    #message-icon {
+        color: #bfeee2;
+        background: #2c4e46;
+    }
+
+    .gafalert {
+        background: #005144;
+    }
+
+    .gafalert div {
+        color: #eee;
+    }
+
+    .gafalert p {
+        color: #ddd;
+    }
+
+    .gafalert a {
+        color: #0dfedc;
+    }
+
+    .gafalert a:hover {
+        background-color: #227366;
+        color: #2ffffe;
+    }
+
+    li a,
+    a.top {
+        color: #bfeee2;
+    }
+
+    li a:hover {
+        background: #ffffff33;
+    }
+
+    a.top:hover {
+        background: #00000000;
+    }
+
+    ul.top {
+        background: #111;
+    }
+
+    ul.top a.material-iconstop,
+    ul.top a.menu {
+        color: #bfeee2;
+    }
+
+    ul.top a.menu:hover {
+        background: #222;
+        color: #eee;
+    }
+
+    ul.bottom {
+        background-color: #112e29;
+    }
+
+    ul.bottom a:hover {
+        background: #222;
+    }
+
+    a.float {
+        background: #005144;
+        color: #0dfedc;
+    }
+
+    a.float:hover {
+        background: #338477;
+        color: #0dfedc;
+    }
+
+    div.head {
+        background: #00000000;
+    }
+
+    footer {
+        background: #000;
+    }
+
+    .bg::-webkit-scrollbar-track {
+        background-color: #333;
+    }
+
+    .bg::-webkit-scrollbar {
+        width: 3px;
+    }
+
+    .bg::-webkit-scrollbar-thumb {
+        background-color: #aaa;
+        border-radius: 50px;
+    }
+
+    a.setting-a {
+        background: #000;
+        color: #eee;
+    }
+
+    a.setting-a:hover {
+        background: none;
+        color: #eee;
+    }
+}
+
+/* ---- Opt-in Wide Screen Layout (requires CUI.init({ wideMode: true })) --- */
+@media screen and (min-width:680px) {
+    html.cui-wide body.bg {
+        background: #f2fffd;
+    }
+
+    html.cui-wide ul.top {
+        background-color: #f2fffd;
+    }
+
+    html.cui-wide article {
+        width: 67%;
+        height: calc(100% - 126px);
+        top: 62px;
+        margin-left: 20px;
+        border-radius: 20px;
+        background: #fff;
+    }
+
+    html.cui-wide #message {
+        display: block !important;
+        left: 0;
+        z-index: 0;
+    }
+
+    html.cui-wide #people,
+    html.cui-wide #settings {
+        width: auto;
+        left: calc(67% + 20px);
+        right: 0;
+        margin-left: 2%;
+        margin-right: 2%;
+        background: transparent;
+    }
+
+    html.cui-wide #people h1,
+    html.cui-wide #people p,
+    html.cui-wide #settings h1,
+    html.cui-wide #settings p,
+    html.cui-wide #settings a.setting-a {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    html.cui-wide #people::-webkit-scrollbar-track,
+    html.cui-wide #settings::-webkit-scrollbar-track {
+        background-color: transparent;
+    }
+
+    html.cui-wide #people {
+        display: block !important;
+    }
+
+    html.cui-wide #settings {
+        display: none !important;
+    }
+
+    html.cui-wide body.wide-tab-settings #people {
+        display: none !important;
+    }
+
+    html.cui-wide body.wide-tab-settings #settings {
+        display: block !important;
+    }
+
+    html.cui-wide li.top-more {
+        display: flex;
+    }
+
+    html.cui-wide ul.bottom {
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    html.cui-wide ul.bottom li.bottom > a:first-child {
+        display: none;
+    }
+
+    html.cui-wide ul.bottom li.bottom > a:nth-child(2) {
+        background: rgb(185, 255, 237);
+    }
+}
+
+@media screen and (min-width:680px) and (prefers-color-scheme: dark) {
+    html.cui-wide body.bg {
+        background: #000;
+    }
+
+    html.cui-wide ul.top {
+        background: #000;
+    }
+
+    html.cui-wide ul.top a.material-iconstop,
+    html.cui-wide ul.top a.menu {
+        color: #bfeee2;
+    }
+
+    html.cui-wide ul.bottom {
+        background-color: transparent;
+    }
+
+    html.cui-wide ul.bottom li.bottom > a:nth-child(2) {
+        background: #2c4e46;
+    }
+
+    html.cui-wide article {
+        background: #111;
+    }
+
+    html.cui-wide #people,
+    html.cui-wide #settings {
+        background: transparent;
+    }
+
+    html.cui-wide #people::-webkit-scrollbar-thumb,
+    html.cui-wide #settings::-webkit-scrollbar-thumb {
+        background-color: #444;
+    }
+}
