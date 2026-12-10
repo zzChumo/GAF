@@ -17,7 +17,6 @@
         </script>
     </head>
     <body class="bg">
-        <div id="alertground" onclick="backdropClick()"></div><!--遮罩层-->
         <ul id="topul">
             <li><a onpointerdown="ripplet(arguments[0])" class="menu" onclick="openNav()">&#9776;</a></li>
             <li><a class="top">Demo</a></li><!--标题-->
@@ -30,29 +29,15 @@
             <br>
             <a onpointerdown="ripplet(arguments[0])" id="home-side"><div class="material-icons">home</div>&nbsp;&nbsp;Home</a>
             <a onpointerdown="ripplet(arguments[0])" id="settings-side"><div class="material-icons">settings</div>&nbsp;&nbsp;Settings</a>
-            <a onpointerdown="ripplet(arguments[0])" id="about-side" onclick="alertOpen('alert2')"><div class="material-icons">account_circle</div>&nbsp;&nbsp;About</a>
+            <a onpointerdown="ripplet(arguments[0])" id="about-side"><div class="material-icons">account_circle</div>&nbsp;&nbsp;About</a>
             <!--这里是侧边栏内容-->
-        </div>
-        <!--以下为弹窗1内容-->
-        <div id="alert1" class="gafalert">
-            <div>提示</div>
-            <p>但是事情还是发生了...</p>
-            <br>
-            <div class="alerta"><a onpointerdown="ripplet(arguments[0])" onclick="alertClose('alert1')">关闭</a></div>
-        </div>
-        <!--以下为弹窗2内容-->
-        <div id="alert2" class="gafalert">
-            <div>关于</div>
-            <p>GS App Frame V3.02由<a href="mailto:gsguo001@foxmail.com">智障初墨</a>开发，致力于给HTML初学者群体带来一个轻量级的类Material Design网页框架。</p>
-            <br>
-            <div class="alerta"><a onpointerdown="ripplet(arguments[0])" onclick="alertSideClose('alert2')">关闭</a></div>
         </div>
         <br><br><br><br>
         <!--下面为正文内容-->
         <br><br>
         <p class="z">这里什么都没有哦</p>
         <br>
-        <p class="z"><a class="z" onpointerdown="ripplet(arguments[0])" onclick="alertOpen('alert1')"><strong>点我什么都不会发生</strong></a></p>
+        <p class="z"><a class="z" onpointerdown="ripplet(arguments[0])" id="demo-alert-btn"><strong>点我什么都不会发生</strong></a></p>
         <br>
         <p class="z"><a class="z" onpointerdown="ripplet(arguments[0])"><strong>点我真的什么都不会发生</strong></a></p>
         <br>
@@ -74,5 +59,18 @@
             <p class="z">©版权所有。GS Team 2017-2022，保留一切权利。</p>
             <br>
         </footer>
+        <script>
+            document.getElementById('about-side').addEventListener('click', function () {
+                GAF.alert({
+                    title: '关于',
+                    html: 'GS App Frame V3.02 由<a href="mailto:gsguo001@foxmail.com">智障初墨</a>开发，' +
+                          '致力于给HTML初学者群体带来一个轻量级的类Material Design网页框架。'
+                });
+            });
+
+            document.getElementById('demo-alert-btn').addEventListener('click', function () {
+                GAF.alert({ title: '提示', text: '但是事情还是发生了...' });
+            });
+        </script>
     </body>
 </html>

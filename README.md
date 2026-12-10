@@ -42,6 +42,32 @@
 </script>
 ```
 
+## 弹窗（由 JS 创建，页面无需任何 alert 标记）
+
+```js
+// 最简：只给一段文字
+GAF.alert('出错了');
+
+// 完整：标题 / 纯文本 / 按钮 / 关闭回调
+GAF.alert({
+    title: '关于',
+    text: '纯文本内容',
+    buttons: [{ text: '关闭' }],
+    onClose: function () { /* 关闭后执行 */ }
+});
+
+// 富文本用 html（仅接受可信内容）
+GAF.alert({ title: '关于', html: '由 <a href="#">初墨</a> 开发' });
+
+// 返回控制器，可主动关闭
+var dialog = GAF.alert({ title: '提示', text: '...' });
+dialog.close();
+```
+
+- 遮罩层 `#alertground` 与弹窗 DOM 都在首次调用时由 JS 创建，关闭后自动移除。
+- 支持点击遮罩关闭、按 `Esc` 关闭；侧边栏展开时关闭弹窗会保留侧栏遮罩。
+- 旧版「在 HTML 里写 `<div class="gafalert">` + `alertOpen(id)`」的用法仍兼容。
+
 ## 许可证
 
 WTFPL v2 — 见 [LICENSE](LICENSE)。

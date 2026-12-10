@@ -18,22 +18,9 @@
         </script>
     </head>
     <body class="bg">
-        <div id="alertground" onclick="backdropClick()"></div>
-        <div id="alert1" class="gafalert">
-            <div>提示</div>
-            <p>这是一个 GAF Alert 弹窗示例。</p>
-            <br>
-            <div class="alerta"><a onpointerdown="ripplet(arguments[0])" onclick="alertClose('alert1')">关闭</a></div>
-        </div>
-        <div id="alert2" class="gafalert">
-            <div>关于</div>
-            <p>GS App Frame（GAF）是一款轻量、简洁的网页 UI 框架。本页为其 ChatUI 组件演示。</p>
-            <br>
-            <div class="alerta"><a onpointerdown="ripplet(arguments[0])" onclick="alertSideClose('alert2')">关闭</a></div>
-        </div>
         <ul class="top">
             <li class="top"><a onpointerdown="ripplet(arguments[0])" class="menu material-iconstop" onclick="openNav()">menu</a></li>
-            <li class="top top-more"><a onpointerdown="ripplet(arguments[0])" class="menu material-iconstop" onclick="alertOpen('alert2')">more_vert</a></li>
+            <li class="top top-more"><a onpointerdown="ripplet(arguments[0])" class="menu material-iconstop" id="about-btn">more_vert</a></li>
             <li class="top"><a class="top">GS App Frame</a></li><!--标题-->
         </ul>
         <div id="mySidenav" class="sidenav">
@@ -43,7 +30,7 @@
             <hr>
             <br>
             <a onpointerdown="ripplet(arguments[0])" href="index.html"><div class="material-icons">home</div>&nbsp;&nbsp;首页</a>
-            <a onpointerdown="ripplet(arguments[0])" id="about-side" onclick="alertOpen('alert2')"><div class="material-icons">info</div>&nbsp;&nbsp;关于</a>
+            <a onpointerdown="ripplet(arguments[0])" id="about-side"><div class="material-icons">info</div>&nbsp;&nbsp;关于</a>
             <!--这里是侧边栏内容-->
         </div>
         <ul class="bottom">
@@ -59,7 +46,7 @@
                 </a>
             </li>
         </ul>
-        <a onpointerdown="ripplet(arguments[0])" class="float" id="add-icon" onclick="alertOpen('alert1')">add</a>
+        <a onpointerdown="ripplet(arguments[0])" class="float" id="add-icon">add</a>
         <article id="message">
             <br><br><br><br><br><br>
             <p class="z">消息</p>
@@ -88,5 +75,21 @@
                 zzChumo
             </a>
         </article>
+        <script>
+            function showAbout() {
+                GAF.alert({
+                    title: '关于',
+                    text: 'GS App Frame（GAF）是一款轻量、简洁的网页 UI 框架。本页为其 ChatUI 组件演示。'
+                });
+            }
+
+            function showTip() {
+                GAF.alert({ title: '提示', text: '这是一个 GAF Alert 弹窗示例。' });
+            }
+
+            document.getElementById('about-btn').addEventListener('click', showAbout);
+            document.getElementById('about-side').addEventListener('click', showAbout);
+            document.getElementById('add-icon').addEventListener('click', showTip);
+        </script>
     </body>
 </html>

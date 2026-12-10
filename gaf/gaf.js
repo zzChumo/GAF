@@ -8,6 +8,8 @@
     var VERSION = '3.12';
     var fadeTimers = {};
     var navDrawerOpen = false;
+    var currentAlert = null;
+    var alertSeq = 0;
     var normalTitle = global.document ? global.document.title : '';
     var config = {
         pinnedNav: false,
@@ -112,14 +114,142 @@
         });
     }
 
+    /* ---- Backdrop & dialogs -------------------------------------------------
+     * Dialogs are built from JavaScript, so pages never carry alert markup:
+     *
+     *   GAF.alert({ title: '关于', text: '纯文本', buttons: [{ text: '关闭' }] });
+     *   GAF.alert({ title: '提示', html: '<strong>富文本</strong>', onClose: fn });
+     *
+     * Pass a string instead of an object for a one-line dialog:
+     *   GAF.alert('出错了');
+     * --------------------------------------------------------------------- */
+
+    function ensureGround() {
+        var ground = byId('alertground');
+        if (!ground) {
+            ground = global.document.createElement('div');
+            ground.id = 'alertground';
+            ground.addEventListener('click', backdropClick);
+            global.document.body.appendChild(ground);
+        }
+        return ground;
+    }
+
+    function raiseGround() {
+        var ground = ensureGround();
+        ground.style.zIndex = '114517';
+        ground.style.display = 'block';
+        fadeIn(ground, 20);
+        return ground;
+    }
+
+    function releaseGround() {
+        var ground = byId('alertground');
+        if (!ground) return;
+        if (isNavOpen()) {
+            ground.style.zIndex = '114515';
+            return;
+        }
+        fadeOut(ground, 15, function () {
+            ground.style.display = 'none';
+            ground.style.zIndex = '114515';
+        });
+    }
+
+    function makeButton(label, onClick) {
+        var link = global.document.createElement('a');
+        link.textContent = label || '关闭';
+        link.setAttribute('role', 'button');
+        link.addEventListener('pointerdown', function (ev) {
+            if (typeof global.ripplet === 'function') global.ripplet(ev);
+        });
+        link.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof onClick === 'function') onClick(ev);
+        });
+        return link;
+    }
+
+    function alert(options) {
+        if (typeof options === 'string') options = { text: options };
+        options = options || {};
+
+        if (currentAlert) currentAlert.close(true);
+
+        var doc = global.document;
+        var el = doc.createElement('div');
+        el.className = 'gafalert';
+        el.id = 'gafalert-' + (++alertSeq);
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.style.display = 'none';
+        el.style.opacity = 0;
+
+        if (options.title) {
+            var title = doc.createElement('div');
+            title.className = 'gafalert-title';
+            title.textContent = options.title;
+            el.appendChild(title);
+        }
+
+        var body = doc.createElement('p');
+        if (options.html) {
+            body.innerHTML = options.html;
+        } else {
+            body.textContent = options.text || '';
+        }
+        el.appendChild(body);
+
+        var bar = doc.createElement('div');
+        bar.className = 'alerta';
+        var buttons = (options.buttons && options.buttons.length)
+            ? options.buttons
+            : [{ text: options.closeText || '关闭' }];
+        for (var i = 0; i < buttons.length; i++) {
+            bar.appendChild(makeButton(buttons[i].text, (function (spec) {
+                return function (ev) {
+                    if (typeof spec.onClick === 'function') spec.onClick(ev);
+                    api.close();
+                };
+            })(buttons[i])));
+        }
+        el.appendChild(bar);
+
+        doc.body.appendChild(el);
+
+        var closed = false;
+        var api = {
+            el: el,
+            close: function (immediate) {
+                if (closed) return;
+                closed = true;
+                if (currentAlert === api) currentAlert = null;
+                var finish = function () {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                    if (typeof options.onClose === 'function') options.onClose();
+                    releaseGround();
+                };
+                if (immediate) {
+                    finish();
+                } else {
+                    fadeOut(el, 15, finish);
+                }
+            }
+        };
+
+        raiseGround();
+        el.style.display = 'block';
+        fadeIn(el, 20);
+
+        currentAlert = api;
+        return api;
+    }
+
+    /* Legacy API for alerts that are declared as markup in the page. */
     function alertOpen(id) {
         var dlg = byId(id);
-        var ground = byId('alertground');
-        if (ground) {
-            ground.style.zIndex = '114517';
-            ground.style.display = 'block';
-            fadeIn('alertground', 20);
-        }
+        raiseGround();
         if (dlg) {
             dlg.style.display = 'block';
             fadeIn(id, 20);
@@ -128,20 +258,10 @@
 
     function alertClose(id) {
         var dlg = byId(id);
-        var ground = byId('alertground');
         fadeOut(id, 15, function () {
             if (dlg) dlg.style.display = 'none';
         });
-        if (isNavOpen()) {
-            if (ground) ground.style.zIndex = '114515';
-        } else {
-            fadeOut('alertground', 15, function () {
-                if (ground) {
-                    ground.style.display = 'none';
-                    ground.style.zIndex = '114515';
-                }
-            });
-        }
+        releaseGround();
     }
 
     function alertSideClose(id) {
@@ -149,6 +269,10 @@
     }
 
     function backdropClick() {
+        if (currentAlert) {
+            currentAlert.close();
+            return;
+        }
         var alerts = global.document.querySelectorAll('.gafalert');
         for (var i = 0; i < alerts.length; i++) {
             if (global.getComputedStyle(alerts[i]).display !== 'none') {
@@ -198,6 +322,14 @@
         if (ground && !ground.getAttribute('onclick')) {
             ground.addEventListener('click', backdropClick);
         }
+        global.document.addEventListener('keydown', function (ev) {
+            if (ev.key !== 'Escape' && ev.keyCode !== 27) return;
+            if (currentAlert) {
+                currentAlert.close();
+            } else if (isNavOpen()) {
+                closeNav();
+            }
+        });
         if (typeof global.$ !== 'undefined') {
             global.$(global.document).ready(function () {
                 global.$('#flip').click(function () {
@@ -262,6 +394,7 @@
         openNav: openNav,
         closeNav: closeNav,
         isNavOpen: isNavOpen,
+        alert: alert,
         alertOpen: alertOpen,
         alertClose: alertClose,
         alertSideClose: alertSideClose,
@@ -279,6 +412,7 @@
     global.openNav = openNav;
     global.closeNav = closeNav;
     global.isNavOpen = isNavOpen;
+    global.alert = alert;
     global.alertOpen = alertOpen;
     global.alertClose = alertClose;
     global.alertSideClose = alertSideClose;
