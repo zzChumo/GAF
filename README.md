@@ -68,6 +68,23 @@ dialog.close();
 - 支持点击遮罩关闭、按 `Esc` 关闭；侧边栏展开时关闭弹窗会保留侧栏遮罩。
 - 旧版「在 HTML 里写 `<div class="gafalert">` + `alertOpen(id)`」的用法仍兼容。
 
+## 顶栏标题的垂直微调
+
+标题字体（Google Sans）在行盒内的位置比 Material 图标低约 1.5px，CUI 用自定义属性补偿：
+
+```css
+html { --cui-topbar-title-shift: -1.5px; }   /* 默认值，可覆盖 */
+```
+
+想在自己的字体栈上校准，可在控制台临时改：
+
+```js
+document.documentElement.style.setProperty('--cui-topbar-title-shift', '-3px');
+CUI.measureTopBar();   // 打印真实计算值、字体是否加载、各元素盒子
+```
+
+注意 `a` 上有 `transition: all 0.3s linear`，改完要等约 0.3s 才会看到位移。
+
 ## 许可证
 
 WTFPL v2 — 见 [LICENSE](LICENSE)。

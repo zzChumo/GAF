@@ -123,6 +123,35 @@
         return CUI;
     }
 
+    /* Reports what the browser actually resolved for the top bar, so a misaligned
+       title can be diagnosed without guessing: `CUI.measureTopBar()`. */
+    function measureTopBar() {
+        var doc = global.document;
+        var pick = function (sel) {
+            var el = doc.querySelector(sel);
+            if (!el) return null;
+            var r = el.getBoundingClientRect();
+            var cs = global.getComputedStyle(el);
+            return {
+                rect: { top: +r.top.toFixed(2), bottom: +r.bottom.toFixed(2), height: +r.height.toFixed(2) },
+                top: cs.top, position: cs.position, display: cs.display,
+                alignItems: cs.alignItems, paddingTop: cs.paddingTop,
+                fontFamily: cs.fontFamily, fontSize: cs.fontSize, lineHeight: cs.lineHeight
+            };
+        };
+        return {
+            viewport: { width: global.innerWidth, dpr: global.devicePixelRatio },
+            shift: global.getComputedStyle(doc.documentElement).getPropertyValue('--cui-topbar-title-shift').trim() || '(default -1.5px)',
+            webfontsLoaded: {
+                googleSans: doc.fonts ? doc.fonts.check('23px "Google Sans"') : 'n/a',
+                materialIcons: doc.fonts ? doc.fonts.check('24px "Material Icons"') : 'n/a'
+            },
+            bar: pick('ul.top'),
+            menu: pick('ul.top a.menu'),
+            title: pick('ul.top a.top')
+        };
+    }
+
     global.addEventListener('resize', syncFabPosition);
 
     var CUI = {
@@ -135,6 +164,7 @@
         people: people,
         settings: settings,
         pageFadeOut: pageFadeOut,
+        measureTopBar: measureTopBar,
         fo: fo
     };
 

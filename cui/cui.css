@@ -119,13 +119,17 @@ ul.top a.menu {
     line-height: 1;
 }
 
+/* The webfont sits ~1.5px below the icon glyphs inside its line box; nudge it back with
+   an adjustable custom property so it can be tuned per font stack:
+   html { --cui-topbar-title-shift: -2px; } */
 ul.top a.top {
     display: inline-flex;
     align-items: center;
     padding: 15px;
     font-size: 23px;
     line-height: 1;
-    top: -1.5px;
+    position: relative;
+    top: var(--cui-topbar-title-shift, -1.5px);
 }
 
 /* ---- CUI Theme Overrides for GAF Core Components ------------------------- */
