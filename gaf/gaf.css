@@ -1,3 +1,9 @@
+/* Cascade order is declared once, here: gaf first, cui second.
+   Every rule below lives in the `gaf` layer, so a host page's own styles win
+   over both without `!important`, and cui overrides gaf regardless of <link> order. */
+@layer gaf, cui;
+
+@layer gaf {
 /* ==========================================================================
    GS App Frame (GAF) V3.12 — Core Stylesheet
    WTFPL v2
@@ -900,4 +906,5 @@ div.sidenavimage {
         color: #0ca;
         letter-spacing: 1px;
     }
+}
 }

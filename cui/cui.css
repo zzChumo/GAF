@@ -1,3 +1,6 @@
+/* ChatUI sits in the `cui` layer, declared after `gaf` in gaf/gaf.css, so these
+   overrides win by layer order instead of by <link> order. */
+@layer cui {
 /* ==========================================================================
    GS App Frame — ChatUI (CUI) Component Layer (depends on gaf/gaf.css)
    Version: 3.12-1.00_release | WTFPL v2
@@ -517,4 +520,5 @@ a.setting-a div {
     html.cui-wide #settings::-webkit-scrollbar-thumb {
         background-color: #444;
     }
+}
 }
