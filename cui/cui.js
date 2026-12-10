@@ -123,6 +123,18 @@
         return CUI;
     }
 
+    /* Sets (px number) or clears (null) the top-bar title optical shift at runtime —
+       handy for finding the right value on a given font stack:
+       `CUI.setTitleShift(10000)` makes the title fly out of the bar if the rule is live. */
+    function setTitleShift(px) {
+        var root = global.document.documentElement;
+        if (px === null || px === undefined) {
+            root.style.removeProperty('--cui-topbar-title-shift');
+        } else {
+            root.style.setProperty('--cui-topbar-title-shift', px + 'px');
+        }
+    }
+
     /* Reports what the browser actually resolved for the top bar, so a misaligned
        title can be diagnosed without guessing: `CUI.measureTopBar()`. */
     function measureTopBar() {
@@ -165,6 +177,7 @@
         settings: settings,
         pageFadeOut: pageFadeOut,
         measureTopBar: measureTopBar,
+        setTitleShift: setTitleShift,
         fo: fo
     };
 
