@@ -29,6 +29,7 @@ ChatUI 1.00 on top of GS App Frame 3.12, released.
 
 ### Refactoring
 
+- **gaf,cui**: Align the top bar title with icon metrics instead of a pixel nudge ([`af2caef7`](https://github.com/zzChumo/GAF/commit/af2caef7db2e5004e3a31b4b7cb29627c0bde703))
 - Modularize GAF and CUI into standalone CSS/JS libraries with opt-in wide mode ([`13116650`](https://github.com/zzChumo/GAF/commit/131166502a8d761e20c73e97932732d8522b44e2))
 - Rename CUI-V2 to CUI-V3 ([`9f51b6bf`](https://github.com/zzChumo/GAF/commit/9f51b6bf108b9a1a596729d98360eb48620aea8d))
 - Split demos into V3/ and CUI-V2/ directories ([`9d0a5c9f`](https://github.com/zzChumo/GAF/commit/9d0a5c9f496ad6dc50c4671f0a2e2de35b04963b))
