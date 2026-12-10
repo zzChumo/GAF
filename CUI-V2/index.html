@@ -1,23 +1,20 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<meta name="theme-color" content="#00ccaa"><!--浏览器标题栏颜色，仅对Chrome Mobile，Chrome PWA（电脑版），微信小程序和其他支持该标签的浏览器有效。-->
+<meta name="theme-color" content="#00ccaa"><!--浏览器标题栏颜色，仅对Chrome Mobile、Chrome PWA、微信小程序和其他支持该meta的浏览器有效。-->
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no">
-<html>
+<link rel="icon" href="Demo.png">
+<link rel="shortcut-icon" href="Demo.png">
+<html lang="zh">
     <head>
-        <title>GS Design Demo</title>
+        <title>GS App Frame · ChatUI</title>
         <style>
-            html, body{
-                width: 100%;
-                height: 100%;
-                margin: 0;
-                padding: 0;
-                overflow: hidden;
-            }
-
-            body{
+            body.bg{
                 font-family: "Google Sans";
+                margin: 0;
                 letter-spacing: 2px;
-                position: relative;
+                -webkit-tap-highlight-color: rgba(0,0,0,0);
+                /*overflow-x: hidden;
+                overflow-y: hidden;*/
             }
 
             a.z:hover {
@@ -133,21 +130,24 @@
                 font-family: 'Material Icons';
                 font-style: normal;
                 font-weight: 400;
-                src: url(https://fonts.gstatic.com/s/materialicons/v127/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');
+                src: url(fonts/icon.woff2) format('woff2');
             }
 
             @font-face{
                 font-family: 'Google Sans';
-                src: url(https://fonts.gstatic.com/s/googlesans/v42/4UasrENHsxJlGDuGo1OIlJfC6l_24rlCK1Yo_Iqcsih3SAyH6cAwhX9RPjIUvQ.woff2);
+                src: url(fonts/sans.woff2);
             }
 
             p{
-                padding-left: 20px;
-                padding-right: 20px;
-                color: #333;
+                padding-left: 30px;
+                padding-right: 30px;
+                color: #444;
+                line-height: 2;
+                font-size: 15px;
+                letter-spacing: 1px;
             }
 		
-		    ul.top {    /*该文档将所有ul标签均作为标题栏处理。如有需要请给此项加class。*/
+		    ul.top{
     		    list-style-type: none;
 	    	    margin: 0;
 		        padding: 0;
@@ -156,7 +156,7 @@
                 position: fixed;
                 top: 0;
                 width: 100%;
-                box-shadow: 0px 3px  3px #00000066;
+                /*box-shadow: 0px 3px  3px #00000066;*/
                 letter-spacing: 0px;
                 z-index: 114514;
             }
@@ -166,12 +166,12 @@
 	    	    margin: 0;
 		        padding: 0;
 		        overflow: hidden;
-    		    background-color: #fff;
+    		    background-color: #f2fffd;
                 position: fixed;
                 bottom: 0;
                 left: 0;
                 width: 100%;
-                box-shadow: 0px 3px 8px 3px #00000066;
+                /*box-shadow: 0px 3px 8px 3px #00000066;*/
                 letter-spacing: 0px;
                 z-index: 114514;
             }
@@ -192,47 +192,65 @@
     		    display: inline-block;
 	    	    color: #555;
 		        text-align: center;
-		        padding: 14px 15px;
+		        padding: 15px;
     		    text-decoration: none;
     		    font-size: 19px;
+                cursor: default;
 	    	}
 
             a.material-iconstop {   /*Material Design图标支持（仅标题栏）*/
                 font-family: 'Material Icons';
                 display: inline-block;
-	    	    color: #555;
+	    	    color: #00201a;
 	    	    font-size: 24px;    /*如标题栏内包含中文则需要将此项改为26px*/
 		        text-align: center;
-		        padding: 16px 15px;
+                margin-top: 13px;
+                margin-bottom: 13px;
+		        padding-top: 7px;
+                padding-bottom: 7px;
+                padding-left: 20px;
+                padding-right: 20px;
     		    text-decoration: none;
                 border-radius: 50px
             }
 
+            .material-icons {   /*Material Design图标支持（侧边栏）*/
+                font-family: 'Material Icons';
+                display: inline-block;
+	    	    font-size: 21px;
+	    	    vertical-align: bottom;
+	    	    padding-bottom: -25px;
+		        text-align: center;
+            }
+            
             a.top {
     		    display: inline-block;
 	    	    color: #00ccaa;
-	    	    font-size: 19px;
+	    	    font-size: 23px;
 		        text-align: center;
 		        padding: 16px 15px;
     		    text-decoration: none;
 	    	}
 		
     		li a:hover, .dropdown:hover, .dropbtn {
-	    	    background-color: #fff;
+	    	    background-color: #00000000;
 		    }
 
             a.material-iconstop:hover{
-                background-color: #ddd;
+                background-color: #00000033;
             }
 
             a.menu{
+                font-size: 22px;
                 border-radius: 50px;
+                margin-top: -1px;
                 padding-left: 20px;
                 padding-right: 20px;
+                cursor: pointer;
             }
 
             a.menu:hover{
-                background-color: #ddd;
+                background-color: #00000033;
                 color: #333;
             }
 		
@@ -258,7 +276,9 @@
                 border-radius: 20px;
     		}
 		
-	    	.dropdown-content a:hover {background-color: #f1f1f1}
+	    	.dropdown-content a:hover {
+                background-color: #f1f1f1;
+            }
 		
 		    .dropdown:hover .dropdown-content {
     		    display: block;
@@ -267,6 +287,8 @@
             a{
 			    text-decoration: none;
                 transition: all 0.3s linear;
+                color: #6cf;
+                position: relative;
 		    }
 
             footer{
@@ -279,26 +301,24 @@
             }
 
             a.float:hover {
-                color: #f1f1f1;
-                background-color: #00aa88;
+                background: #0bdcba;
+                color: #00201a;
             }
 
             a.float{    /*浮空按钮*/
-                padding-left: 15px;
-                padding-right: 15px;
-                padding-top: 15px;
-                padding-bottom: 15px;
-                color: #fff;
-                background-color: #00ccaa;
-                border: 0 solid #00ccaa;
-                border-radius: 50px;
-                box-shadow: 0px 3px  3px #00000066;
+                padding: 15px;
+                color: #00201a;
+                background: #0dfedc;
+                border: 0 solid;
+                border-radius: 17px;
+                box-shadow: 0px 3px  7px #00000044;
                 font-size: 25px;
                 font-family: 'Material Icons';
                 z-index: 114513;
                 bottom: 85px;
                 right: 30px;
-                transition: all 0.3s linear;
+                transition: all 0.3s ease-in-out;
+                cursor: pointer;
             }
 
             a.zcantuse:hover {
@@ -325,15 +345,16 @@
             }
 
             a.z{    /*按钮*/
-                padding-left: 20px;
-                padding-right: 20px;
-                padding-top: 10px;
-                padding-bottom: 10px;
+                padding-left: 30px;
+                padding-right: 30px;
+                padding-top: 15px;
+                padding-bottom: 15px;
                 color: #fff;
+                letter-spacing: 1px;
                 background-color: #00ccaa;
-                box-shadow: 0px 3px  3px #00000066;
+                box-shadow: -0.23px 2px  2px #00000066;
                 border: 0 solid #00ccaa;
-                border-radius: 3px;
+                border-radius: 50px;
                 transition: all 0.3s linear;
             }
 
@@ -367,20 +388,23 @@
 
             .sidenav {  /*侧边栏*/
                 height: 100%;
-                width: 250px;
+                width: 240px;
                 position: fixed;
                 z-index: 114515;
                 top: 0;
                 left: -260px;
-                background-color: #fff;
-                overflow-x: hidden;
+                background-color: #f7f8f3;
+                overflow: auto;
                 transition: 0.5s;
                 padding-top: 60px;
+                padding-right: 5px;
+                padding-left: 5px;
+		        -webkit-box-shadow: 0px 10px  10px #00000066;
                 box-shadow: 0px 10px  10px #00000066;
             }
 
             .sidenav a {
-                padding: 8px 8px 8px 55px;
+                padding: 8px 8px 8px 40px;
                 text-decoration: none;
                 font-size: 15px;
                 color: #555;
@@ -389,7 +413,7 @@
                 border-radius: 50px;
             }
             
-            a.sidenav1{
+            .sidenav a.sidenav1{
                 padding: 15px 8px 15px 30px;
                 text-decoration: none;
                 font-size: 15px;
@@ -397,9 +421,15 @@
                 display: block;
                 transition: 0.3s;
             }
+            
+            .sidenav a.sidenav1:hover{
+                color: #555;
+                background-color: #f7f8f3;
+            }
 
             .sidenav a:hover, .offcanvas a:focus{
-                color: #555;
+                color: #0ca;
+                background: #d5f6f1;
             }
 
             .sidenav .closebtn {
@@ -407,10 +437,8 @@
                 top: 0;
                 right: 15px;
                 font-size: 20px;
-            }
-            
-            .closebtn:hover{
-                background: #fff;
+                margin-left: 50px;
+                cursor: pointer;
             }
 
             div.sidenavimage{
@@ -420,53 +448,499 @@
             .material-icons {
                 font-family: 'Material Icons';
                 font-weight: normal;
-            }         
-            
-            .page-viewport{
+            }     
+
+            #alertground{   /*遮罩层本尊*/
                 position: fixed;
-                top: 0;
+                height: 100%;
+                width: 100%;
                 left: 0;
-                right: 0;
-                bottom: 0;
-                overflow: hidden;
+                top: 0;
+                background: #00000066;
+                display: none;
+                z-index: 114515;
+            }
+            
+            .gafalert{  /*配色请搞得和谐点，不然死也别动这个配色*/
+                position: fixed;
+                border: 0 solid;
+                border-radius: 25px;
+                margin: auto;
+                padding: 20px;
+                width: 60%;
+                left: 50%;
+                top: 43%;
+                transform: translate(-50%,-50%);
+                z-index: 114515;
+                background: #d5f6f1;
+                box-shadow: 0px 3px  3px #00000066;
+            }
+
+            .gafalert div{
+                font-size: large;
+            }
+
+            .gafalert p{
+                font-size: small;
+                color: #444;
+                line-height: 1.3;
+                letter-spacing: 1px;
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .gafalert div.alerta{
+                text-align: right;
+                font-size: small;
+                letter-spacing: 2px;
+                padding-right: 0px;
+            }
+
+            .gafalert a{
+                color: #00ccaa;
+                font-size: small;
+                text-align: right;
+                padding: 5px 10px;
+                border: 0 solid;
+                border-radius: 5px;
+            }
+
+            .gafalert a:hover{
+                background-color: #b3d4d0;
+                color: #00bb99;
+            }
+            
+            #alert1{    /*按此类推添加gafalert的id*/
+                display: none;
+                opacity: 0;
+            }
+            
+            #alert2{
+                display: none;
+                opacity: 0;
+            }
+
+            @media screen and (max-width:800px){
+                .gafalert{
+                    width: 80%;
+                }
+
+                input.gaf{
+                    height: 45px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    width: 90%;
+                    margin-left: -10px;
+                }
+
+                div.gafinput{
+                    font-size: small;
+                    left: 20%;
+                }
+
+                div.chatinfo{
+                    margin-left: 30px;
+                    margin-right: 30px;
+                }
+
+                .side{
+                    margin-left: 30px;
+                    margin-right: 30px;
+                }
+            }
+
+            @media screen and (min-width:800px){
+                p{
+                    padding-left: 100px;
+                    padding-right: 100px;
+                }
+
+                .side-title{
+                    margin-bottom: 35px;
+                }
+
+                input.gaf{
+                    height: 40px;
+                    padding-left: 20px;
+                    margin-left: -10px;
+                    padding-right: 20px;
+                    width: 90%;
+                }
+
+                div.gafinput{
+                    font-size: xx-small;
+                    left: 54%;
+                }
+
+                div.chatinfo{
+                    margin-left: 100px;
+                    margin-right: 100px;
+                }
+
+                .side{
+                    margin-left: 100px;
+                    margin-right: 100px;
+                }
+            }
+            
+            .side{
+                border-left: 5px solid #00ccaa;
+                text-indent: 20px;
+                margin-left: 50px;
+                margin-right: 50px;
+            }
+            
+            .side-title div{
+                letter-spacing: 1px;
+            }
+
+            .side-title{
+                border-left: 5px solid #00ccaa;
+                text-indent: 20px;
+            }
+
+            .side-title h1,h2,h3,h4,h5{
+                padding-left: 0px;
+            }
+
+            a.secret{
+                background-color: #333333;
+                color: #333333;
+            }
+
+            a.secret:hover{
+                background-color: #333333;
+                color: #ffffff;
+            }
+
+            a.secret s{
+                color: #333;
+            }
+
+            a.secret:hover s{
+                color: #ffffff;
+            }
+
+            div.chatinfo{
+                border: #555 solid 2px;
+                border-radius: 15px;
+                background: #222;
+                padding: 20px 20px;
+                font-size: small;
+                font-family: "Roboto";
+                letter-spacing: 0;
+            }
+
+            div.chatinfo .trip{
+                color: #6e6b5e;
+                display: inline-block;
+            }
+
+            div.chatinfo .nickname{
+                color: #6684e1;
+                display: inline-block;
+            }
+
+            div.chatinfo .text{
+                color: #a6a28c;
+            }
+
+            @media (prefers-color-scheme: light){
+                div.head{
+                    background: #00000000;
+                }
+
+                a.setting-a{
+                    color: #333;
+                }
+
+                a.setting-a:hover{
+                    color: #333;
+                }
+
+                #message-icon{
+                    color: #00201a;
+                    background: rgb(185, 255, 237);
+                }
+            }
+
+            @media (prefers-color-scheme: dark){
+                .bg{
+                    background: #000;
+                }
+
+                a.material-iconstop{
+                    color: #bfeee2;
+                }
+
+                #message-icon{
+                    color: #bfeee2;
+                    background: #2c4e46;
+                }
+
+                .gafalert{
+                    background: #005144;
+                }
+
+                .gafalert div{
+                    color: #eee;
+                }
+
+                .gafalert p{
+                    color: #ddd;
+                }
+
+                .gafalert a{
+                    color: #0dfedc;
+                }
+
+                .gafalert a:hover{
+                    background-color: #227366;
+                    color: #2ffffe;   
+                }
+                
+                input.gaf{
+                    border: 2px #00ccaa solid;
+                    border-radius: 50px;
+                    background: #00000000;
+                    color: #aaa;
+                    font-family: 'Google Sans';
+                }
+
+                div.gafinput{
+                    background: #333;
+                    position: absolute;
+                    padding-left: 5px;
+                    padding-right: 5px;
+                    padding-top: 5px;
+                    color: #0ca;
+                    letter-spacing: 1px;
+                }
+
+                a{
+                    color: #44aadd;
+                }
+                
+                a.secret{
+                    background: #ccc;
+                    color: #ccc;
+                }
+                
+                a.secret:hover{
+                    background: #ccc;
+                    color: #333;
+                }
+                
+                a.secret s{
+                    color: #ccc;
+                }
+
+                a.secret:hover s{
+                    color: #333;
+                }
+                
+                li a{
+                    color: #bfeee2;
+                }
+                
+                a.top{
+                    color: #bfeee2;
+                }
+                
+                li a:hover{
+                    /*color: #eee;*/
+                    background: #ffffff33;
+                }
+                
+                a.top:hover{
+                    /*color: #eee;*/
+                    background: #00000000;
+                }
+                
+                h1,h2,h3,h4,h5,h6{
+                    color: #eee;
+                }
+
+                ul.top{
+                    background: #111;
+                }
+
+                ul.top a.menu:hover{
+                    background: #222;
+                    color: #eee;
+                }
+
+                ul.bottom{
+                    background-color: #112e29;
+                }
+
+                ul.bottom a:hover{
+                    background: #222;
+                }
+
+                a.float{
+                    background: #005144;
+                    color: #0dfedc;
+                }
+
+                a.float:hover{
+                    background: #338477;
+                    color: #0dfedc;
+                }
+                
+                p{
+                    color: #ccc;
+                }
+                
+                p.z{
+                    color: #aaa;
+                }
+                
+                .side-title div{
+                    color: #ccc;
+                    letter-spacing: 1px;
+                }
+                
+                .sidenav{
+                    background: #111;
+                }
+                
+                .sidenav a:hover{
+                    background: #d5f6f155;
+                    color: #11ffdd;
+                }
+                
+                .sidenav a{
+                    background: #111;
+                    color: #eee;
+                }
+                
+                .sidenav a.sidenav1:hover{
+                    background: #111;
+                    color: #eee;
+                }
+                
+                .sidenav a.sidenav1{
+                    background: #111;
+                    color: #eee;
+                }
+
+                div.head{
+                    background: #00000000;
+                }
+                
+                footer{
+                    background: #000;
+                }
+
+                .bg::-webkit-scrollbar-track{
+                    background-color: #333;
+                }
+
+                .bg::-webkit-scrollbar{
+                    width: 3px;
+                }
+
+                .bg::-webkit-scrollbar-thumb{
+                    background-color: #aaa;
+                    border-radius: 50px;
+                }
+
+                a.setting-a{
+                    background: #000;
+                    color: #eee;
+                }
+
+                a.setting-a:hover{
+                    background: none;
+                    color: #eee;
+                }
+            }
+
+            .bg::-webkit-scrollbar-track{
+                background-color: #f7f8f3;
+            }
+
+            .bg::-webkit-scrollbar{
+                width: 3px;
+            }
+
+            .bg::-webkit-scrollbar-thumb{
+                background-color: #00000033;
+                border-radius: 50px;
+            }
+            
+            #people::-webkit-scrollbar-track{
+                background-color: #f7f8f3;
+            }
+
+            #people::-webkit-scrollbar{
+                width: 3px;
+            }
+
+            #people::-webkit-scrollbar-thumb{
+                background-color: #00000033;
+                border-radius: 50px;
+            }
+
+            #settings::-webkit-scrollbar-track{
+                background-color: #f7f8f3;
+            }
+
+            #settings::-webkit-scrollbar{
+                width: 3px;
+            }
+
+            #settings::-webkit-scrollbar-thumb{
+                background-color: #00000033;
+                border-radius: 50px;
+            }
+            
+            #message::-webkit-scrollbar-track{
+                background-color: #f7f8f3;
+            }
+
+            #message::-webkit-scrollbar{
+                width: 0px;
+            }
+
+            #message::-webkit-scrollbar-thumb{
+                background-color: #00000033;
+                border-radius: 50px;
             }
 
             article{
                 position: absolute;
                 width: 100%;
                 height: 100%;
-                box-sizing: border-box;
-                overflow-y: auto;
-                overflow-x: hidden;
-                padding-bottom: 70px;
+		        display: block;
+		        overflow-y: scroll;
+		        overflow-x: hidden;
+	            box-sizing: border-box;
                 -webkit-transition: all 0.5s ease-in-out;
                 transition: all 0.5s ease-in-out;
                 top: 0;
             }
             
             #settings{
-                left: 200%;
+		        display: none;
+		        z-index: 1;
             }
 
             #message{
+                display: block;
                 left: 0;
+                z-index: 0;
             }
 
             #people{
-                left: 100%;
-            }
-            
-            #message-icon{
-                color: #00ccaa;
-            }
-            
-            div.head{
-                background: #eee;
+		        display: none;
+		        overflow-y: scroll;
+		        z-index: 1;
             }
             
             a.setting-a{
                 width: 100%;
-                box-sizing: border-box;
                 display: block;
                 text-align: left;
                 padding-top: 15px;
@@ -475,156 +949,373 @@
                 padding-bottom: 15px;
                 letter-spacing: 1px;
             }
+
+            a.setting-a:hover{
+                background: none;
+            }
             
             a.setting-a div{
                 font-size: x-small;
                 padding-bottom: 3px;
             }
-        </style>
-        <script>
-            var normal_title = document.title;
-            document.addEventListener('visibilitychange',function(){
-                if(document.visibilityState=='hidden'){
-                    normal_title=document.title;
-                    document.title='应用摸鱼中...';
-                }
-                else document.title=normal_title;
-            });    //当用户焦点离开时显示的网页标题
             
+            input.gaf{
+                border: 2px #00ccaa solid;
+                border-radius: 50px;
+                background: #00000000;
+                font-family: 'Google Sans';
+                outline: none;
+            }
+
+            div.gafinput{
+                position: absolute;
+                padding-left: 5px;
+                padding-right: 5px;
+                padding-top: 5px;
+                color: #0ca;
+                letter-spacing: 1px;
+            }
+        </style>
+        <script src="jquery.min.js"></script>
+        <script>
+            var gafVersion='GS App Frame by zzChumo,Version 3.11';
+            
+
+            if ('scrollRestoration' in history){
+                history.scrollRestoration='manual';
+            }
+
             function aHref(s){
                 window.location.href=s;
-            }   //为了最佳的视觉体验，请使用onclick="aHref('https://example')"以代替href属性。
+            }   //由于CSS更改，不再建议使用该函数，保留仅作兼容性问题解决方案。
 
             function refresh(){
                 window.location.reload();
             }    //网页刷新模块
 
-            if (typeof $ !== 'undefined') {
-                $(document).ready(function(){
-                    $("#flip").click(function(){
-                        $("#panel").slideToggle("slow");
-                    });
-                });    //jQuery滑动模块，使用前请先自行添加jQuery的script标签
+
+            function fadeIn(element,speed){     //淡入
+                if(document.getElementById(element).style.opacity !=1){
+                    var speed = speed || 30 ;
+                    var num = 0;
+                    var st = setInterval(function(){
+                        num++;
+                        document.getElementById(element).style.opacity = num / 10 ;
+                        if(num>=10)  {
+                            clearInterval(st);
+                        }
+                    },speed);
+                }  
             }
 
-            function adjustIframe(){
-                var ifm= document.getElementById("bi_iframe");
-                ifm.height=document.documentElement.clientHeight;
-                ifm.width=document.documentElement.clientWidth;
-            }    //iframe自适应大小模块
-
+            function fadeOut(element,speed){      //淡出
+                if(document.getElementById(element).style.opacity !=0){
+                    var speed = speed || 30 ;
+                    var num = 10;
+                    var st = setInterval(function(){
+                    num--;
+                    document.getElementById(element).style.opacity = num / 10 ;
+                    if(num<=0)  { 
+                        clearInterval(st);
+                    }
+                    },speed);
+                }
+            }
+        
+            function sleep(milliSeconds) {      //把py的sleep搬过来了，请叫我初墨侠
+                var startTime = new Date().getTime();
+                while (new Date().getTime() < startTime + milliSeconds) {
+                    console.log(new Date().getTime());
+                }    //1000(ms)=1s
+            }
+        
             function openNav(){
+                document.getElementById('alertground').style.display='block';
+                fadeIn('alertground',20);
                 document.getElementById('mySidenav').style.left='0';
             }
 
             function closeNav(){
                 document.getElementById('mySidenav').style.left='-260px';
+                fadeOut('alertground',10)
+                document.getElementById('alertground').style.display='none';
             }    //侧边栏模块
+        
+            function alertOpen(id){     //此处的id指gafalert的id，如上面CSS中的alert1，下同
+                document.getElementById(id).style.display='block';
+                document.getElementById('alertground').style.display='block';
+                fadeIn(id,20);
+                fadeIn('alertground',20);
+            }
+        
+            function alertClose(id){
+                fadeOut(id,20);
+                fadeOut('alertground',20);
+                document.getElementById(id).style.display='none';
+                document.getElementById('alertground').style.display='none';
+            }
+
+            function alertSideClose(id){
+                if(document.documentElement.clientWidth>800){
+                    fadeOut(id,20);
+                    fadeOut('alertground',20);
+                    document.getElementById(id).style.display='none';
+                    document.getElementById('alertground').style.display='none';
+                }else{
+                    fadeOut(id,20);
+                    document.getElementById(id).style.display='none';
+                }
+            }   //当gafalert位于侧边栏时请调用alertSideClose而非alertClose
+
+            var timeoutID;
+            
+            function pageFadeOut(){
+                document.getElementById('people').style.display='none';
+                document.getElementById('settings').style.display='none';
+            }
+            
+            function fo(id1,id2,time){
+                fadeOut(id1,time);
+                fadeOut(id2,time);
+            }
 
             function message(){
-                document.getElementById('message').style.left='0';
-                document.getElementById('people').style.left='100%';
-                document.getElementById('settings').style.left='200%';
-                document.getElementById('message-icon').style.color='#00ccaa';
-                document.getElementById('people-icon').style.color='#555555';
-                document.getElementById('settings-icon').style.color='#555555';
-                document.getElementById('add-icon').style.bottom='85px';
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches){
+                    var q=document.documentElement.scrollTop=0;
+                    //document.getElementById('message').style.top=0;
+                    document.getElementById('message').style.display="block";
+                    pageFadeOut();
+                    document.getElementById('message-icon').style.background='#2c4e46';
+                    document.getElementById('people-icon').style.background='#00000000';
+                    document.getElementById('settings-icon').style.background='#00000000';
+                    document.getElementById('add-icon').style.bottom='-2px';
+                }else{
+                    var q=document.documentElement.scrollTop=0;
+                    //document.getElementById('message').style.top=0;
+                    document.getElementById('message').style.display="block";
+                    pageFadeOut();
+                    document.getElementById('message-icon').style.background='rgb(185, 255, 237)';
+                    document.getElementById('people-icon').style.background='#00000000';
+                    document.getElementById('settings-icon').style.background='#00000000';
+                    document.getElementById('add-icon').style.bottom='-2px';
+                }
             }
             
             function people(){
-                document.getElementById('people').style.left='0';
-                document.getElementById('message').style.left='-100%';
-                document.getElementById('settings').style.left='100%';
-                document.getElementById('message-icon').style.color='#555555';
-                document.getElementById('people-icon').style.color='#00ccaa';
-                document.getElementById('settings-icon').style.color='#555555';
-                document.getElementById('add-icon').style.bottom='85px';
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches){
+                    document.getElementById('message').style.display="none";
+	    	        //document.getElementById('message').style.top="-100px";
+		            document.getElementById('people').style.display='block';
+		            document.getElementById('settings').style.display='none';
+                    var q=document.documentElement.scrollTop=0;
+                    document.getElementById('message-icon').style.background='#00000000';
+                    document.getElementById('people-icon').style.background='#2c4e46';
+                    document.getElementById('settings-icon').style.background='#00000000';
+                    document.getElementById('add-icon').style.bottom='85px';
+                }else{
+    		        document.getElementById('message').style.display="none";
+	    	        //document.getElementById('message').style.top="-100px";
+		            document.getElementById('people').style.display='block';
+		            document.getElementById('settings').style.display='none';
+                    var q=document.documentElement.scrollTop=0;
+                    document.getElementById('message-icon').style.background='#00000000';
+                    document.getElementById('people-icon').style.background='rgb(185, 255, 237)';
+                    document.getElementById('settings-icon').style.background='#00000000';
+                    document.getElementById('add-icon').style.bottom='85px';
+                }
             }
             
             function settings(){
-                document.getElementById('people').style.left='-100%';
-                document.getElementById('message').style.left='-200%';
-                document.getElementById('settings').style.left='0';
-                document.getElementById('message-icon').style.color='#555555';
-                document.getElementById('people-icon').style.color='#555555';
-                document.getElementById('settings-icon').style.color='#00ccaa';
-                document.getElementById('add-icon').style.bottom='0';
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches){
+                    document.getElementById('message').style.display='none';
+	    	        document.getElementById('people').style.display='none';
+		            //document.getElementById('message').style.top="-100px";
+		            document.getElementById('settings').style.display='block';
+                    var q=document.documentElement.scrollTop=0;
+                    document.getElementById('message-icon').style.background='#00000000';
+                    document.getElementById('people-icon').style.background='#00000000';
+                    document.getElementById('settings-icon').style.background='#2c4e46';
+                    document.getElementById('add-icon').style.bottom='85px';
+                }else{
+    		        document.getElementById('message').style.display='none';
+	    	        document.getElementById('people').style.display='none';
+		            //document.getElementById('message').style.top="-100px";
+		            document.getElementById('settings').style.display='block';
+                    var q=document.documentElement.scrollTop=0;
+                    document.getElementById('message-icon').style.background='#00000000';
+                    document.getElementById('people-icon').style.background='#00000000';
+                    document.getElementById('settings-icon').style.background='rgb(185, 255, 237)';
+                    document.getElementById('add-icon').style.bottom='85px';
+                }
             }
+            
         </script>
     </head>
-    <body>
+    <body class="bg">
+        <script>
+            //以下内容来自Ripplet.JS
+            !function(e,t){
+                "object"==typeof exports&&"undefined"!=typeof module?module.exports=t():"function"==typeof define&&define.amd?define(t):(e="undefined"!=typeof globalThis?globalThis:e||self).ripplet=t()
+            }
+
+            (this,function(){
+                "use strict";
+                var m,h={
+                    className:"",
+                    color:"currentcolor",
+                    opacity:.1,
+                    spreadingDuration:".4s",
+                    spreadingDelay:"0s",
+                    spreadingTimingFunction:"linear",
+                    clearing:!0,
+                    clearingDuration:"1s",
+                    clearingDelay:"0s",
+                    clearingTimingFunction:"ease-in-out",
+                    centered:!1,
+                    appendTo:"auto"
+                },
+    
+                y=new Map;
+                function t(e,n){
+                    var t=e.currentTarget,i=e.clientX,r=e.clientY;
+                    if(t instanceof Element){
+                        var o=n?Object.keys(h).reduce(function(e,t){
+                            return e[t]=(n.hasOwnProperty(t)?n:h)[t],e
+                        },{}):h;
+
+                        m||((g=document.createElement("div")).innerHTML='<div style="float:left;position:relative;isolation:isolate;pointer-events:none"><div style="position:absolute;overflow:hidden;transform-origin:0 0"><div style="border-radius:50%;transform:scale(0)"></div></div></div>',m=g.firstChild);
+                        var a=t.getBoundingClientRect();
+                        if(o.centered&&"false"!==o.centered){
+                            i=a.left+.5*a.width,r=a.top+.5*a.height
+                        }else{
+                            if("number"!=typeof i||"number"!=typeof r)return;
+                            var l=1/(+getComputedStyle(document.body).zoom||1);i*=l,r*=l
+                        }
+                
+                        var c=getComputedStyle(t),d=function(e){
+                            var t=e&&/^var\((--.+)\)$/.exec(e);
+                            return t?c.getPropertyValue(t[1]):e
+                        },
+
+                        s=function(e,t){
+                            if(t&&"auto"!==t){
+                                return"target"===t?e:"parent"===t?e.parentElement:document.querySelector(t)
+                            }
+                        for(;
+                            e&&(e instanceof SVGElement||e instanceof HTMLInputElement||e instanceof HTMLSelectElement||e instanceof HTMLTextAreaElement||e instanceof HTMLImageElement||e instanceof HTMLHRElement);
+                        )e=e.parentElement;
+            
+                        return e
+                    }
+            
+                    (t,o.appendTo),p=s.appendChild(m.cloneNode(!0));
+                    p.style.zIndex=(+c.zIndex||0)+1;
+                    var f=p.firstChild,u=f.getBoundingClientRect(),e=f.style;
+                    e.top=a.top-u.top+"px",e.left=a.left-u.left+"px",e.width=a.width+"px",e.height=a.height+"px",e.opacity=d(o.opacity),e.borderTopLeftRadius=c.borderTopLeftRadius,e.borderTopRightRadius=c.borderTopRightRadius,e.borderBottomLeftRadius=c.borderBottomLeftRadius,e.borderBottomRightRadius=c.borderBottomRightRadius,e.clipPath=c.clipPath;
+                    var u=f.getBoundingClientRect(),g=a.width/u.width,l=a.height/u.height;
+                    e.transform="scale("+g+","+l+") translate("+(a.left-u.left)+"px,"+(a.top-u.top)+"px)";
+                    g=Math.max(i-a.left,a.right-i),l=Math.max(r-a.top,a.bottom-r),u=Math.sqrt(g*g+l*l),g=f.firstChild,l=g.style,f=d(o.color);
+                    return l.backgroundColor=/^currentcolor$/i.test(f)?c.color:f,g.className=o.className,l.width=l.height=u+u+"px","rtl"===getComputedStyle(s).direction?l.marginRight=a.right-i-u+"px":l.marginLeft=i-a.left-u+"px",l.marginTop=r-a.top-u+"px",l.transition="transform "+d(o.spreadingDuration)+" "+d(o.spreadingTimingFunction)+" "+d(o.spreadingDelay)+",opacity "+d(o.clearingDuration)+" "+d(o.clearingTimingFunction)+" "+d(o.clearingDelay),g.addEventListener("transitionend",function(e){
+                        "opacity"===e.propertyName&&p.parentElement&&p.parentElement.removeChild(p)}),o.clearing&&"false"!==o.clearing?l.opacity="0":((o=y.get(t))||y.set(t,o=new Map),o.set(p,g)),g.offsetWidth,l.transform="",p
+                    }
+                }
+        
+                t.clear=function(e,t){
+                    var n,i;
+                    e?(n=y.get(e))&&(t?((i=n.get(t))&&(i.style.opacity="0"),n.delete(t),0===n.size&&y.delete(e)):(n.forEach(function(e){
+                        return e.style.opacity="0"
+                    }),
+            
+                    y.delete(e))):(y.forEach(function(e){
+                        return e.forEach(function(e){
+                            return e.style.opacity="0"
+                        })
+                    }),
+            
+                    y.clear())
+                },
+        
+                t.defaultOptions=h,t._ripplets=y;
+                var n=Object.freeze({
+                    __proto__:null,defaultOptions:h,default:t
+                });
+        
+                return Object.keys(n).forEach(function(e){
+                    t[e]=n[e]
+                }),t
+            });
+        </script>
+        <div id="alertground"></div>
+        <div id="alert1" class="gafalert">
+            <div>提示</div>
+            <p>这是一个 GAF Alert 弹窗示例。</p>
+            <br>
+            <div class="alerta"><a onpointerdown="ripplet(arguments[0])" onClick="alertClose('alert1')">关闭</a></div>
+        </div>
+        <div id="alert2" class="gafalert">
+            <div>关于</div>
+            <p>GS App Frame（GAF）是一款轻量、简洁的网页 UI 框架。本页为其 ChatUI 组件演示。</p>
+            <br>
+            <div class="alerta"><a onpointerdown="ripplet(arguments[0])" onClick="alertSideClose('alert2')">关闭</a></div>
+        </div>
         <ul class="top">
-            <li class="top"><a class="menu" onclick="openNav()">&#9776;</a></li>
-            <li class="top"><a class="top">Demo</a></li><!--标题-->
+            <li class="top"><a onpointerdown="ripplet(arguments[0])" class="menu" onclick="openNav()">&#9776;</a></li>
+            <li class="top"><a class="top">GS App Frame</a></li><!--标题-->
         </ul>
         <div id="mySidenav" class="sidenav">
-            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+            <a onpointerdown="ripplet(arguments[0])" class="closebtn" onclick="closeNav()">&times;</a>
             <div class="sidenavimage"><img src="Demo.png" alt="icon" width="40%"></div>
-            <a class="sidenav1">Demo</a>
+            <a class="sidenav1">GS App Frame</a>
             <hr>
             <br>
-            <a>text</a>
-            <a>text</a>
-            <a>text</a>
+            <a onpointerdown="ripplet(arguments[0])" href="index.html"><div class="material-icons">home</div>&nbsp;&nbsp;首页</a>
+            <a onpointerdown="ripplet(arguments[0])" id="about-side" onclick="alertOpen('alert2')"><div class="material-icons">info</div>&nbsp;&nbsp;关于</a>
             <!--这里是侧边栏内容-->
         </div>
         <ul class="bottom">
-            <li class="bottom"><a onclick="message()" class="material-iconstop" id="message-icon">question_answer</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a onclick="people()" id="people-icon" class="material-iconstop">account_circle</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="material-iconstop" onclick="settings()" id="settings-icon">settings</a></li>
+            <li class="bottom">
+                <a onpointerdown="ripplet(arguments[0])" onclick="message()" class="material-iconstop" id="message-icon">
+                    question_answer
+                </a>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a onclick="people()" onpointerdown="ripplet(arguments[0])" id="people-icon" class="material-iconstop">
+                    account_circle
+                </a>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a class="material-iconstop" onpointerdown="ripplet(arguments[0])" onclick="settings()" id="settings-icon">
+                    settings
+                </a>
+            </li>
         </ul>
-        <div class="page-viewport">
+        <a onpointerdown="ripplet(arguments[0])" class="float" id="add-icon" onclick="alertOpen('alert1')">add</a>
         <article id="message">
-            <br>
-            <br>
-            <br>
-            <br>
-            <br>
-            <br>
-            <p class="z">Empty</p>
+            <br><br><br><br><br><br>
+            <p class="z">消息</p>
         </article>
         <article id="people">
             <div class="head">
+                <br><br><br><br><br><br>
+                <h1>联系人</h1>
                 <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <h1>Friends</h1>
-                <br>
-                <a class="float" id="add-icon">add</a>
             </div>
-            <br>
-            <br>
-            <p class="z">No friends</p>
+            <p class="z">暂无联系人</p>
+            <br><br><br><br><br><br><br>
         </article>
         <article id="settings">
             <div class="head">
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <h1>Settings</h1>
+                <br><br><br><br><br><br>
+                <h1>关于</h1>
                 <br>
             </div>
-            <a class="setting-a">
-                <div>Version</div>
-                2.20-1.00_Beta
+            <a onpointerdown="ripplet(arguments[0])" class="setting-a">
+                <div>GAF-CUI版本</div>
+                3.11-1.00_release
             </a>
-            <a onclick="aHref('https://www.zzchat.cf/')" class="setting-a">
-                <div>Author</div>
+            <a onpointerdown="ripplet(arguments[0])" class="setting-a">
+                <div>开发者</div>
                 zzChumo
             </a>
-            <a onclick="aHref('https://github.com/zzChumo/ChatApp-GUI')" class="setting-a">
-                <div>GitHub</div>
-                Click me
-            </a>
-            <a class="setting-a">
-                <div>Copyright infomation</div>
-                Copyright 2017-2022 GS Team
-            </a>
         </article>
-        </div>
     </body>
 </html>
+
