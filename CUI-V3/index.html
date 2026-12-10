@@ -1063,14 +1063,23 @@
                     width: auto;
                     left: calc(67% + 20px);
                     right: 0;
-                    margin-left: 0;
+                    margin-left: 2%;
+                    margin-right: 2%;
                     background: transparent;
                 }
 
+                #people h1,
                 #people p,
-                #settings p{
-                    padding-left: 20px;
-                    padding-right: 20px;
+                #settings h1,
+                #settings p,
+                #settings a.setting-a{
+                    padding-left: 0;
+                    padding-right: 0;
+                }
+
+                #people::-webkit-scrollbar-track,
+                #settings::-webkit-scrollbar-track{
+                    background-color: transparent;
                 }
 
                 #people{
