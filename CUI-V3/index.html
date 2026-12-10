@@ -1001,6 +1001,68 @@
 		        overflow-y: scroll;
 		        z-index: 1;
             }
+
+            /* ---- 宽屏（平板 / 横屏）：左消息卡片 + 右频道栏，替代窄屏的底栏分页 ---- */
+            .top-more{
+                display: none;
+            }
+
+            @media screen and (min-width:680px){
+                body.bg{
+                    background: #f2fffd;
+                }
+
+                article{
+                    width: 67%;
+                    height: calc(90% - 20px);
+                    top: 9%;
+                    margin-left: 20px;
+                    border-radius: 20px;
+                    background: #fff;
+                }
+
+                /* 分页靠 JS 写内联 display 切换，宽屏下两栏必须同时在场，
+                   所以用 !important 压过内联样式，避免切换把右栏藏掉 */
+                #message{
+                    display: block !important;
+                    left: 0;
+                    z-index: 0;
+                }
+
+                #people{
+                    display: block !important;
+                    width: 30%;
+                    right: 0;
+                    margin-left: 0;
+                    background: transparent;
+                }
+
+                #settings{
+                    display: none !important;
+                }
+
+                .top-more{
+                    display: block;
+                }
+
+                ul.bottom{
+                    box-shadow: none;
+                }
+            }
+
+            @media screen and (min-width:680px) and (prefers-color-scheme: dark){
+                body.bg{
+                    background: #000;
+                }
+
+                article{
+                    background: #111;
+                }
+
+                #people{
+                    background: transparent;
+                }
+            }
             
             a.setting-a{
                 width: 100%;
@@ -1332,6 +1394,7 @@
         </div>
         <ul class="top">
             <li class="top"><a onpointerdown="ripplet(arguments[0])" class="menu" onclick="openNav()">&#9776;</a></li>
+            <li class="top top-more"><a onpointerdown="ripplet(arguments[0])" style="margin-top: -1px;" class="menu material-iconstop" onclick="alertOpen('alert2')">more_vert</a></li>
             <li class="top"><a class="top">GS App Frame</a></li><!--标题-->
         </ul>
         <div id="mySidenav" class="sidenav">
