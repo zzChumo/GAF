@@ -4,6 +4,22 @@
 @layer gaf, cui;
 
 @layer gaf {
+/* Design tokens. Override these rather than forking a rule; the cui layer may
+   redefine any of them for its own palette. */
+:root {
+    --gaf-accent: #00ccaa;
+    --gaf-accent-hover: #00aa88;
+    --gaf-surface: #f2fffd;
+    --gaf-radius-pill: 50px;
+    --gaf-radius-card: 20px;
+    --gaf-z-float: 114513;
+    --gaf-z-bar: 114514;
+    --gaf-z-backdrop: 114515;
+    --gaf-z-sidenav: 114516;
+    --gaf-z-backdrop-over-nav: 114517;
+    --gaf-z-dialog: 114518;
+}
+
 /* ==========================================================================
    GS App Frame (GAF) V3.12 — Core Stylesheet
    WTFPL v2
@@ -74,7 +90,7 @@ a:hover {
 
 img {
     border: 0;
-    border-radius: 20px;
+    border-radius: var(--gaf-radius-card);
 }
 
 footer {
@@ -99,11 +115,11 @@ a.material-iconstop {
     text-align: center;
     padding: 16px 15px;
     text-decoration: none;
-    border-radius: 50px;
+    border-radius: var(--gaf-radius-pill);
 }
 
 a.material-iconstop:hover {
-    background-color: #00aa88;
+    background-color: var(--gaf-accent-hover);
 }
 
 /* ---- Scrollbar ----------------------------------------------------------- */
@@ -117,7 +133,7 @@ a.material-iconstop:hover {
 
 .bg::-webkit-scrollbar-thumb {
     background-color: #00000033;
-    border-radius: 50px;
+    border-radius: var(--gaf-radius-pill);
 }
 
 /* ---- Top Bar (#topul) & Dropdowns ---------------------------------------- */
@@ -125,7 +141,7 @@ a.material-iconstop:hover {
     list-style-type: none;
     margin: 0;
     padding: 0;
-    z-index: 114514;
+    z-index: var(--gaf-z-bar);
     overflow: hidden;
     position: fixed;
     top: 0;
@@ -191,7 +207,7 @@ a.top > span {
 }
 
 a.menu {
-    border-radius: 50px;
+    border-radius: var(--gaf-radius-pill);
     padding-left: 20px;
     padding-right: 20px;
     cursor: pointer;
@@ -220,8 +236,8 @@ a.menu:hover {
     background-color: #f9f9f9;
     min-width: 160px;
     box-shadow: 0px 3px 3px #00000066;
-    border-radius: 20px;
-    z-index: 114514;
+    border-radius: var(--gaf-radius-card);
+    z-index: var(--gaf-z-bar);
     margin-top: 0px;
 }
 
@@ -231,7 +247,7 @@ a.menu:hover {
     text-decoration: none;
     display: block;
     font-size: 15px;
-    border-radius: 20px;
+    border-radius: var(--gaf-radius-card);
 }
 
 .dropdown-content a:hover {
@@ -251,7 +267,7 @@ a.menu:hover {
     position: absolute;
     min-width: 160px;
     box-shadow: 0px 3px 3px #00000066;
-    z-index: 114514;
+    z-index: var(--gaf-z-bar);
     border: solid 0px #00000000;
     border-radius: 15px;
 }
@@ -272,17 +288,17 @@ a.z {
     padding: 15px 30px;
     color: #fff;
     letter-spacing: 1px;
-    background-color: #00ccaa;
+    background-color: var(--gaf-accent);
     box-shadow: -0.23px 2px 2px #00000066;
-    border: 0 solid #00ccaa;
-    border-radius: 50px;
+    border: 0 solid var(--gaf-accent);
+    border-radius: var(--gaf-radius-pill);
     transition: all 0.3s linear;
     cursor: pointer;
 }
 
 a.z:hover {
     color: #f1f1f1;
-    background-color: #00aa88;
+    background-color: var(--gaf-accent-hover);
 }
 
 a.zcantuse {
@@ -292,7 +308,7 @@ a.zcantuse {
     background-color: #aaa;
     box-shadow: -0.23px 2px 2px #00000066;
     border: 0 solid #aaa;
-    border-radius: 50px;
+    border-radius: var(--gaf-radius-pill);
     transition: all 0.3s linear;
     cursor: not-allowed;
 }
@@ -305,11 +321,11 @@ a.zcantuse:hover {
 a.float {
     padding: 10px 20px;
     color: #fff;
-    background-color: #00ccaa;
-    border: 0 solid #00ccaa;
-    border-radius: 50px;
+    background-color: var(--gaf-accent);
+    border: 0 solid var(--gaf-accent);
+    border-radius: var(--gaf-radius-pill);
     box-shadow: 0px 3px 3px #00000066;
-    z-index: 114513;
+    z-index: var(--gaf-z-float);
     bottom: 30px;
     right: 30px;
     position: fixed;
@@ -318,19 +334,19 @@ a.float {
 
 a.float:hover {
     color: #f1f1f1;
-    background-color: #00aa88;
+    background-color: var(--gaf-accent-hover);
 }
 
 a.floaticon {
     padding: 15px;
     color: #fff;
-    background-color: #00ccaa;
-    border: 0 solid #00ccaa;
-    border-radius: 50px;
+    background-color: var(--gaf-accent);
+    border: 0 solid var(--gaf-accent);
+    border-radius: var(--gaf-radius-pill);
     box-shadow: 0px 3px 3px #00000066;
     font-size: 25px;
     font-family: 'Material Icons';
-    z-index: 114513;
+    z-index: var(--gaf-z-float);
     bottom: 85px;
     right: 30px;
     position: fixed;
@@ -338,14 +354,14 @@ a.floaticon {
 }
 
 .side {
-    border-left: 5px solid #00ccaa;
+    border-left: 5px solid var(--gaf-accent);
     text-indent: 20px;
     margin-left: 50px;
     margin-right: 50px;
 }
 
 .side-title {
-    border-left: 5px solid #00ccaa;
+    border-left: 5px solid var(--gaf-accent);
     text-indent: 20px;
 }
 
@@ -386,8 +402,8 @@ div.chatinfo .text {
 }
 
 input.gaf {
-    border: 2px #00ccaa solid;
-    border-radius: 50px;
+    border: 2px var(--gaf-accent) solid;
+    border-radius: var(--gaf-radius-pill);
     background: #00000000;
     font-family: 'Google Sans', sans-serif;
     outline: none;
@@ -407,7 +423,7 @@ div.gafinput {
     height: 100%;
     width: 240px;
     position: fixed;
-    z-index: 114516;
+    z-index: var(--gaf-z-sidenav);
     top: 0;
     left: -260px;
     background-color: #f7f8f3;
@@ -427,7 +443,7 @@ div.gafinput {
     color: #555;
     display: block;
     transition: 0.3s;
-    border-radius: 50px;
+    border-radius: var(--gaf-radius-pill);
     cursor: pointer;
 }
 
@@ -471,7 +487,7 @@ div.gafinput {
 
 .sidenav::-webkit-scrollbar-thumb {
     background-color: #00000033;
-    border-radius: 50px;
+    border-radius: var(--gaf-radius-pill);
 }
 
 div.sidenavimage {
@@ -487,7 +503,7 @@ div.sidenavimage {
     top: 0;
     background: #00000066;
     display: none;
-    z-index: 114515;
+    z-index: var(--gaf-z-backdrop);
 }
 
 .gafalert {
@@ -502,7 +518,7 @@ div.sidenavimage {
     left: 50%;
     top: 43%;
     transform: translate(-50%, -50%);
-    z-index: 114518;
+    z-index: var(--gaf-z-dialog);
     background: #d5f6f1;
     box-shadow: 0px 3px 3px #00000066;
 }
@@ -528,7 +544,7 @@ div.sidenavimage {
 }
 
 .gafalert a {
-    color: #00ccaa;
+    color: var(--gaf-accent);
     font-size: small;
     text-align: right;
     padding: 5px 10px;
@@ -748,8 +764,8 @@ div.sidenavimage {
     }
 
     input.gaf {
-        border: 2px #00ccaa solid;
-        border-radius: 50px;
+        border: 2px var(--gaf-accent) solid;
+        border-radius: var(--gaf-radius-pill);
         background: #00000000;
         color: #aaa;
         font-family: 'Google Sans', sans-serif;

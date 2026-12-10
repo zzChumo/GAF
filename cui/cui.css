@@ -1,6 +1,18 @@
 /* ChatUI sits in the `cui` layer, declared after `gaf` in gaf/gaf.css, so these
    overrides win by layer order instead of by <link> order. */
 @layer cui {
+/* ChatUI palette, layered on top of the gaf tokens. */
+:root {
+    --cui-accent: #0dfedc;
+    --cui-accent-strong: #0bdcba;
+    --cui-ink: #00201a;
+    --cui-text-dark: #bfeee2;
+    --cui-surface-dark: #111;
+    --cui-bottom-dark: #112e29;
+    --cui-chip-light: rgb(185, 255, 237);
+    --cui-chip-dark: #2c4e46;
+}
+
 /* ==========================================================================
    GS App Frame — ChatUI (CUI) Component Layer (depends on gaf/gaf.css)
    Version: 3.12-1.00_release | WTFPL v2
@@ -20,7 +32,7 @@ ul.top {
     display: flex;
     align-items: center;
     letter-spacing: 0px;
-    z-index: 114514;
+    z-index: var(--gaf-z-bar);
 }
 
 ul.bottom {
@@ -28,13 +40,13 @@ ul.bottom {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #f2fffd;
+    background-color: var(--gaf-surface);
     position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
     letter-spacing: 0px;
-    z-index: 114514;
+    z-index: var(--gaf-z-bar);
 }
 
 li.top {
@@ -73,7 +85,7 @@ li a:hover,
 a.material-iconstop {
     font-family: 'Material Icons';
     display: inline-block;
-    color: #00201a;
+    color: var(--cui-ink);
     font-size: 24px;
     text-align: center;
     margin-top: 13px;
@@ -89,7 +101,7 @@ a.material-iconstop:hover {
 
 a.top {
     display: inline-block;
-    color: #00ccaa;
+    color: var(--gaf-accent);
     font-size: 23px;
     text-align: center;
     padding: 16px 15px;
@@ -155,14 +167,14 @@ ul.top a.top > span {
 
 a.float {
     padding: 15px;
-    color: #00201a;
-    background: #0dfedc;
+    color: var(--cui-ink);
+    background: var(--cui-accent);
     border: 0 solid;
     border-radius: 17px;
     box-shadow: 0px 3px 7px #00000044;
     font-size: 25px;
     font-family: 'Material Icons';
-    z-index: 114513;
+    z-index: var(--gaf-z-float);
     bottom: 85px;
     right: 30px;
     transition: all 0.3s ease-in-out;
@@ -170,8 +182,8 @@ a.float {
 }
 
 a.float:hover {
-    color: #00201a;
-    background: #0bdcba;
+    color: var(--cui-ink);
+    background: var(--cui-accent-strong);
 }
 
 a.zcantuse {
@@ -285,8 +297,8 @@ a.setting-a div {
     }
 
     #message-icon {
-        color: #00201a;
-        background: rgb(185, 255, 237);
+        color: var(--cui-ink);
+        background: var(--cui-chip-light);
     }
 }
 
@@ -296,12 +308,12 @@ a.setting-a div {
     }
 
     a.material-iconstop {
-        color: #bfeee2;
+        color: var(--cui-text-dark);
     }
 
     #message-icon {
-        color: #bfeee2;
-        background: #2c4e46;
+        color: var(--cui-text-dark);
+        background: var(--cui-chip-dark);
     }
 
     .gafalert {
@@ -317,7 +329,7 @@ a.setting-a div {
     }
 
     .gafalert a {
-        color: #0dfedc;
+        color: var(--cui-accent);
     }
 
     .gafalert a:hover {
@@ -327,7 +339,7 @@ a.setting-a div {
 
     li a,
     a.top {
-        color: #bfeee2;
+        color: var(--cui-text-dark);
     }
 
     li a:hover {
@@ -339,12 +351,12 @@ a.setting-a div {
     }
 
     ul.top {
-        background: #111;
+        background: var(--cui-surface-dark);
     }
 
     ul.top a.material-iconstop,
     ul.top a.menu {
-        color: #bfeee2;
+        color: var(--cui-text-dark);
     }
 
     ul.top a.menu:hover {
@@ -353,7 +365,7 @@ a.setting-a div {
     }
 
     ul.bottom {
-        background-color: #112e29;
+        background-color: var(--cui-bottom-dark);
     }
 
     ul.bottom a:hover {
@@ -362,12 +374,12 @@ a.setting-a div {
 
     a.float {
         background: #005144;
-        color: #0dfedc;
+        color: var(--cui-accent);
     }
 
     a.float:hover {
         background: #338477;
-        color: #0dfedc;
+        color: var(--cui-accent);
     }
 
     div.head {
@@ -405,11 +417,11 @@ a.setting-a div {
 /* ---- Opt-in Wide Screen Layout (requires CUI.init({ wideMode: true })) --- */
 @media screen and (min-width:680px) {
     html.cui-wide body.bg {
-        background: #f2fffd;
+        background: var(--gaf-surface);
     }
 
     html.cui-wide ul.top {
-        background-color: #f2fffd;
+        background-color: var(--gaf-surface);
     }
 
     html.cui-wide article {
@@ -481,7 +493,7 @@ a.setting-a div {
     }
 
     html.cui-wide ul.bottom li.bottom > a:nth-child(2) {
-        background: rgb(185, 255, 237);
+        background: var(--cui-chip-light);
     }
 }
 
@@ -496,7 +508,7 @@ a.setting-a div {
 
     html.cui-wide ul.top a.material-iconstop,
     html.cui-wide ul.top a.menu {
-        color: #bfeee2;
+        color: var(--cui-text-dark);
     }
 
     html.cui-wide ul.bottom {
@@ -504,11 +516,11 @@ a.setting-a div {
     }
 
     html.cui-wide ul.bottom li.bottom > a:nth-child(2) {
-        background: #2c4e46;
+        background: var(--cui-chip-dark);
     }
 
     html.cui-wide article {
-        background: #111;
+        background: var(--cui-surface-dark);
     }
 
     html.cui-wide #people,
