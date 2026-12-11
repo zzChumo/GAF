@@ -401,6 +401,15 @@ div.chatinfo .text {
     color: #a6a28c;
 }
 
+.gaf-field {
+    --gaf-input-border: 2px;
+    --gaf-input-pad-x: 20px;
+    --gaf-label-pad-x: 5px;
+    position: relative;
+    display: block;
+    margin: 13px auto;
+}
+
 input.gaf {
     border: 2px var(--gaf-accent) solid;
     border-radius: var(--gaf-radius-pill);
@@ -409,13 +418,31 @@ input.gaf {
     outline: none;
 }
 
-div.gafinput {
+.gaf-field > input.gaf {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    border-width: var(--gaf-input-border);
+    padding-left: var(--gaf-input-pad-x);
+    padding-right: var(--gaf-input-pad-x);
+}
+
+.gafinput {
     position: absolute;
     padding-left: 5px;
     padding-right: 5px;
     padding-top: 5px;
+    background-color: #fff;
     color: #0ca;
     letter-spacing: 1px;
+}
+
+.gaf-field > .gafinput {
+    top: calc(var(--gaf-input-border) / 2);
+    left: calc(var(--gaf-input-border) + var(--gaf-input-pad-x) - var(--gaf-label-pad-x));
+    padding: 0 var(--gaf-label-pad-x);
+    line-height: 1.2;
+    transform: translateY(-50%);
 }
 
 /* ---- Side Navigation Drawer ---------------------------------------------- */
@@ -576,6 +603,10 @@ div.sidenavimage {
         margin-right: 30px;
     }
 
+    .gaf-field {
+        width: 70%;
+    }
+
     input.gaf {
         height: 45px;
         padding-left: 20px;
@@ -583,7 +614,12 @@ div.sidenavimage {
         width: 70%;
     }
 
-    div.gafinput {
+    .gaf-field > input.gaf {
+        height: 49px;
+        width: 100%;
+    }
+
+    .gafinput {
         font-size: small;
         left: 20%;
     }
@@ -626,6 +662,10 @@ div.sidenavimage {
         margin-left: 250px;
     }
 
+    .gaf-field {
+        width: 50%;
+    }
+
     input.gaf {
         height: 40px;
         padding-left: 20px;
@@ -633,50 +673,20 @@ div.sidenavimage {
         width: 50%;
     }
 
-    div.gafinput {
+    .gaf-field > input.gaf {
+        height: 44px;
+        width: 100%;
+    }
+
+    .gafinput {
         font-size: xx-small;
         left: 54%;
     }
 }
 
-@media screen and (min-width:850px) {
-    div.gafinput {
-        font-size: xx-small;
-        left: 52%;
-    }
-}
-
-@media screen and (min-width:900px) {
-    div.gafinput {
-        font-size: xx-small;
-        left: 50%;
-    }
-}
-
-@media screen and (min-width:950px) {
-    div.gafinput {
-        font-size: xx-small;
-        left: 48%;
-    }
-}
-
-@media screen and (min-width:1000px) {
-    div.gafinput {
-        font-size: xx-small;
-        left: 46%;
-    }
-}
-
-@media screen and (min-width:1050px) {
-    div.gafinput {
-        font-size: xx-small;
-        left: 44%;
-    }
-}
-
 /* ---- Light / Dark Theme -------------------------------------------------- */
 @media (prefers-color-scheme: light) {
-    div.gafinput {
+    .gafinput {
         background-color: #fff;
     }
 }
@@ -771,14 +781,9 @@ div.sidenavimage {
         font-family: 'Google Sans', sans-serif;
     }
 
-    div.gafinput {
+    .gafinput {
         background: #333;
-        position: absolute;
-        padding-left: 5px;
-        padding-right: 5px;
-        padding-top: 5px;
         color: #0ca;
-        letter-spacing: 1px;
     }
 }
 }
