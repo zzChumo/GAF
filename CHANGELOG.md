@@ -22,6 +22,10 @@ on top of GS App Frame 3.12, alpha stage.
 
 - Improved readability ([`bb709b22`](https://github.com/zzChumo/GAF/commit/bb709b22100de9682346c76fde907288120a1af5))
 
+### Miscellaneous
+
+- **scripts**: Add a verification script for the static tree ([`4f014e26`](https://github.com/zzChumo/GAF/commit/4f014e267b664a397607de7c8f5be475832d666b))
+
 ## [3.12-1.00_Alpha] - 2026-12-10
 
 ### Features
