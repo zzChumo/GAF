@@ -9,6 +9,15 @@ on top of GS App Frame 3.12, alpha stage.
 
 ## [Unreleased]
 
+### Refactoring
+
+- **cui**: Drive pane visibility from one data-tab attribute ([`b036fc86`](https://github.com/zzChumo/GAF/commit/b036fc86ee632b0a3990f475d0240d04615402bf))
+- **css**: Scope the base typography to body.bg with :where() ([`9509d97a`](https://github.com/zzChumo/GAF/commit/9509d97aae8f8ca2f7c88e4144c370c7ac1d7938))
+- **js**: Move Ripplet out of the core and stamp asset URLs from one place ([`3f826f36`](https://github.com/zzChumo/GAF/commit/3f826f36a1e91ee1350484dad4963ec3cce7ae34))
+- **css**: Replace hard-coded colours, radii and z-index with tokens ([`9d356df6`](https://github.com/zzChumo/GAF/commit/9d356df68e7543716758ace3db896b32c4eb3053))
+- **css**: Move the demo-only component rules out of the core ([`2b93b805`](https://github.com/zzChumo/GAF/commit/2b93b805a9a84b3508fc80848411d21bdadd538d))
+- **css**: Declare the cascade order with @layer ([`e8c89fec`](https://github.com/zzChumo/GAF/commit/e8c89fec8c15fe057126d75f4034aa092201c390))
+
 ### Documentation
 
 - Improved readability ([`bb709b22`](https://github.com/zzChumo/GAF/commit/bb709b22100de9682346c76fde907288120a1af5))
