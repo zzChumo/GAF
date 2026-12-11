@@ -228,8 +228,10 @@ a.zcantuse {
     top: 0;
 }
 
+/* Pane visibility is derived from the single `data-tab` state on <html>; the script
+   never writes `style.display`. */
 #message {
-    display: block;
+    display: none;
     left: 0;
     z-index: 0;
 }
@@ -243,6 +245,38 @@ a.zcantuse {
 #settings {
     display: none;
     z-index: 1;
+}
+
+html[data-tab="message"] #message,
+html[data-tab="people"] #people,
+html[data-tab="settings"] #settings {
+    display: block;
+}
+
+#message-icon,
+#people-icon,
+#settings-icon {
+    background: transparent;
+}
+
+html[data-tab="message"] #message-icon,
+html[data-tab="people"] #people-icon,
+html[data-tab="settings"] #settings-icon {
+    background: var(--cui-chip-light);
+}
+
+/* The composer button hides on the message tab of the narrow layout, but only once
+   the reader has actually picked a tab — the first paint keeps it visible. */
+html.cui-tabbed:not(.cui-wide-active)[data-tab="message"] #add-icon {
+    bottom: -2px;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-tab="message"] #message-icon,
+    html[data-tab="people"] #people-icon,
+    html[data-tab="settings"] #settings-icon {
+        background: var(--cui-chip-dark);
+    }
 }
 
 #people::-webkit-scrollbar-track,
@@ -298,7 +332,6 @@ a.setting-a div {
 
     #message-icon {
         color: var(--cui-ink);
-        background: var(--cui-chip-light);
     }
 }
 
@@ -313,7 +346,6 @@ a.setting-a div {
 
     #message-icon {
         color: var(--cui-text-dark);
-        background: var(--cui-chip-dark);
     }
 
     .gafalert {
@@ -433,8 +465,10 @@ a.setting-a div {
         background: #fff;
     }
 
+    /* Wide: the message card is always on screen, the right pane shows the
+       contacts list unless the settings tab is the active one. */
     html.cui-wide #message {
-        display: block !important;
+        display: block;
         left: 0;
         z-index: 0;
     }
@@ -464,19 +498,19 @@ a.setting-a div {
     }
 
     html.cui-wide #people {
-        display: block !important;
+        display: block;
     }
 
     html.cui-wide #settings {
-        display: none !important;
+        display: none;
     }
 
-    html.cui-wide body.wide-tab-settings #people {
-        display: none !important;
+    html.cui-wide[data-tab="settings"] #people {
+        display: none;
     }
 
-    html.cui-wide body.wide-tab-settings #settings {
-        display: block !important;
+    html.cui-wide[data-tab="settings"] #settings {
+        display: block;
     }
 
     html.cui-wide li.top-more {

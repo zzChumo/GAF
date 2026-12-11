@@ -29,28 +29,45 @@
         return state.wideMode && global.innerWidth >= state.wideBreakpoint;
     }
 
-    function setWideMode(enabled) {
-        state.wideMode = Boolean(enabled);
-        global.document.documentElement.classList.toggle('cui-wide', state.wideMode);
-        syncFabPosition();
-        return state.wideMode;
-    }
-
-    function syncFabPosition() {
-        var fab = byId('add-icon');
-        if (!fab) return;
-        if (state.activeTab === 'message' && !isWideActive()) {
-            fab.style.bottom = '-2px';
+    function syncViewport() {
+        var root = global.document.documentElement;
+        root.classList.toggle('cui-wide', state.wideMode);
+        root.classList.toggle('cui-wide-active', isWideActive());
+        /* The wide layout always shows the message card, so its tab is the contacts
+           list; the narrow layout has no persistent right pane to fall back to. */
+        if (isWideActive() && state.activeTab === 'message') {
+            applyTab('people');
+        } else if (!isWideActive() && state.activeTab === 'people') {
+            applyTab('message');
         } else {
-            fab.style.bottom = '85px';
+            applyTab(state.activeTab);
         }
     }
 
+    function setWideMode(enabled) {
+        state.wideMode = Boolean(enabled);
+        syncViewport();
+        return state.wideMode;
+    }
+
+    /* The single piece of state the stylesheet reads: <html data-tab="...">.
+       Visibility, the chip highlight and the floating button all follow from it. */
+    function applyTab(tab) {
+        state.activeTab = tab;
+        global.document.documentElement.setAttribute('data-tab', tab);
+    }
+
+    function showTab(tab) {
+        var root = global.document.documentElement;
+        if (root) {
+            root.scrollTop = 0;
+            root.classList.add('cui-tabbed');
+        }
+        applyTab(tab);
+    }
+
     function pageFadeOut() {
-        var ppl = byId('people');
-        var set = byId('settings');
-        if (ppl) ppl.style.display = 'none';
-        if (set) set.style.display = 'none';
+        /* Kept for compatibility: the stylesheet hides the panes now. */
     }
 
     function fo(id1, id2, time) {
@@ -58,48 +75,6 @@
             global.fadeOut(id1, time);
             global.fadeOut(id2, time);
         }
-    }
-
-    function setTabHighlights(activeId) {
-        var activeBg = isDarkScheme() ? '#2c4e46' : 'rgb(185, 255, 237)';
-        var ids = ['message-icon', 'people-icon', 'settings-icon'];
-        for (var i = 0; i < ids.length; i++) {
-            var el = byId(ids[i]);
-            if (el) el.style.background = ids[i] === activeId ? activeBg : '#00000000';
-        }
-    }
-
-    function showTab(tab) {
-        state.activeTab = tab;
-        var msg = byId('message');
-        var ppl = byId('people');
-        var set = byId('settings');
-        var body = global.document.body;
-
-        if (global.document.documentElement) {
-            global.document.documentElement.scrollTop = 0;
-        }
-
-        if (tab === 'message') {
-            if (body) body.classList.remove('wide-tab-settings');
-            if (msg) msg.style.display = 'block';
-            pageFadeOut();
-            setTabHighlights('message-icon');
-        } else if (tab === 'people') {
-            if (body) body.classList.remove('wide-tab-settings');
-            if (msg) msg.style.display = 'none';
-            if (ppl) ppl.style.display = 'block';
-            if (set) set.style.display = 'none';
-            setTabHighlights('people-icon');
-        } else if (tab === 'settings') {
-            if (body) body.classList.add('wide-tab-settings');
-            if (msg) msg.style.display = 'none';
-            if (ppl) ppl.style.display = 'none';
-            if (set) set.style.display = 'block';
-            setTabHighlights('settings-icon');
-        }
-
-        syncFabPosition();
     }
 
     function message() {
@@ -120,6 +95,9 @@
             state.wideBreakpoint = options.wideBreakpoint;
         }
         setWideMode(options.wideMode === true);
+        if (options.tab === 'message' || options.tab === 'people' || options.tab === 'settings') {
+            applyTab(options.tab);
+        }
         return CUI;
     }
 
@@ -164,7 +142,7 @@
         };
     }
 
-    global.addEventListener('resize', syncFabPosition);
+    global.addEventListener('resize', syncViewport);
 
     var CUI = {
         version: VERSION,
@@ -172,6 +150,7 @@
         setWideMode: setWideMode,
         isWideActive: isWideActive,
         showTab: showTab,
+        activeTab: function () { return state.activeTab; },
         message: message,
         people: people,
         settings: settings,
