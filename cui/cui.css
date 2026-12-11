@@ -215,7 +215,7 @@ a.zcantuse {
 }
 
 /* ---- Tab Panes & Settings List ------------------------------------------- */
-article {
+:where(body.bg article) {
     position: absolute;
     width: 100%;
     height: 100%;
@@ -386,7 +386,7 @@ a.setting-a div {
         background: #00000000;
     }
 
-    footer {
+    :where(body.bg footer) {
         background: #000;
     }
 

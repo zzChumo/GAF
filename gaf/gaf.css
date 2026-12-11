@@ -51,12 +51,12 @@ body.bg {
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
-h1 {
+:where(body.bg h1) {
     padding-left: 20px;
     padding-right: 20px;
 }
 
-p {
+:where(body.bg p) {
     padding-left: 30px;
     padding-right: 30px;
     color: #444;
@@ -69,31 +69,31 @@ p.center {
     text-align: center;
 }
 
-p.z {
+:where(body.bg p.z) {
     text-align: center;
     font-size: small;
     color: #888;
     position: static;
 }
 
-a {
+:where(body.bg a) {
     text-decoration: none;
     transition: all 0.3s linear;
     color: #6cf;
     position: relative;
 }
 
-a:hover {
+:where(body.bg a:hover) {
     color: #fff;
     background-color: #aaa;
 }
 
-img {
+:where(body.bg img) {
     border: 0;
     border-radius: var(--gaf-radius-card);
 }
 
-footer {
+:where(body.bg footer) {
     background: #eeeeee;
 }
 
@@ -590,7 +590,7 @@ div.sidenavimage {
 }
 
 @media screen and (min-width:800px) {
-    p {
+    :where(body.bg p) {
         padding-left: 100px;
         padding-right: 100px;
     }
@@ -686,7 +686,7 @@ div.sidenavimage {
         background: #333;
     }
 
-    a {
+    :where(body.bg a) {
         color: #44aadd;
     }
 
@@ -705,7 +705,7 @@ div.sidenavimage {
         background: #333;
     }
 
-    h1, h2, h3, h4, h5, h6 {
+    :where(body.bg h1, body.bg h2, body.bg h3, body.bg h4, body.bg h5, body.bg h6) {
         color: #eee;
     }
 
@@ -714,11 +714,11 @@ div.sidenavimage {
         color: #eee;
     }
 
-    p {
+    :where(body.bg p) {
         color: #ccc;
     }
 
-    p.z {
+    :where(body.bg p.z) {
         color: #aaa;
     }
 
@@ -759,7 +759,7 @@ div.sidenavimage {
         background: #333;
     }
 
-    footer {
+    :where(body.bg footer) {
         background: #222;
     }
 
