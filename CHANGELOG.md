@@ -9,6 +9,10 @@ on top of GS App Frame 3.12, alpha stage.
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- **gaf**: Align input label text with placeholder left edge ([`f227349c`](https://github.com/zzChumo/GAF/commit/f227349c238f62ddd9954d107a215e7aa590be9a))
+
 ### Refactoring
 
 - **cui**: Drive pane visibility from one data-tab attribute ([`b036fc86`](https://github.com/zzChumo/GAF/commit/b036fc86ee632b0a3990f475d0240d04615402bf))
