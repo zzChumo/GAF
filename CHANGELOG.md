@@ -36,6 +36,10 @@ on top of GS App Frame 3.12, alpha stage.
 - **css**: Move the demo-only component rules out of the core ([`2b93b805`](https://github.com/zzChumo/GAF/commit/2b93b805a9a84b3508fc80848411d21bdadd538d))
 - **css**: Declare the cascade order with @layer ([`e8c89fec`](https://github.com/zzChumo/GAF/commit/e8c89fec8c15fe057126d75f4034aa092201c390))
 
+### Styles
+
+- **gaf**: Set top bar title font size to 21px ([`16c21a7a`](https://github.com/zzChumo/GAF/commit/16c21a7a78185b82be1b42eabd585ed077597175))
+
 ### Documentation
 
 - Improved readability ([`bb709b22`](https://github.com/zzChumo/GAF/commit/bb709b22100de9682346c76fde907288120a1af5))
