@@ -47,6 +47,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Documentation
 
+- **demo**: Update GAF version label in V3 demo to V3.12 ([`318ef67d`](https://github.com/zzChumo/GAF/commit/318ef67d08bcc90d5dcc6374b74d988fd067a3a5))
 - Improved readability ([`bb709b22`](https://github.com/zzChumo/GAF/commit/bb709b22100de9682346c76fde907288120a1af5))
 
 ### Build
