@@ -19,6 +19,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Bug Fixes
 
+- **gaf,cui**: Reserve top bar clearance in CSS and remove top br spacers ([`e0398daf`](https://github.com/zzChumo/GAF/commit/e0398dafe7dc82ffb2c903610c7bd53bb68d2ee2))
 - **gaf**: Eliminate bottom gap between footer and 64px bottom bar ([`d6763a1d`](https://github.com/zzChumo/GAF/commit/d6763a1dc9c97fe1e7ca6e6b3830bafca575995e))
 - **cui**: Keep top bar title accent color over scoped ul.top link rule ([`90d8eac6`](https://github.com/zzChumo/GAF/commit/90d8eac6ea98fa79f71232d0a1aee78c10c4c8f2))
 - **gaf**: Remove inherited left padding on sidenav closebtn ([`f3daf2ae`](https://github.com/zzChumo/GAF/commit/f3daf2ae9ad461c7ae812a32c1f22dd503eb20e6))
