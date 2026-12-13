@@ -289,6 +289,7 @@ li.bottom > a {
     color: #333;
     background: transparent;
     font-size: 24px;
+    line-height: 1;
     text-align: center;
     margin-top: 13px;
     margin-bottom: 13px;
@@ -315,10 +316,10 @@ ul.bottom [hidden] {
     display: none;
 }
 
-/* Reserve room below the page footer when a fixed bottom bar is present so
-   scrolling to the bottom does not leave the footer hidden behind the bar. */
-:where(body.bg:has(> ul.bottom):has(> footer)) {
-    padding-bottom: 72px;
+/* Reserve room inside the page footer matching the 64px fixed bottom bar so
+   scrolling to the bottom leaves the footer flush with the bar and uncovered. */
+:where(body.bg:has(> ul.bottom) > footer) {
+    padding-bottom: 64px;
 }
 
 .gaf-drop {
