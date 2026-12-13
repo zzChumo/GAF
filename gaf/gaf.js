@@ -10,6 +10,10 @@
     var navDrawerOpen = false;
     var currentAlert = null;
     var alertSeq = 0;
+    var backdropSeq = 0;
+    var openBackdrops = [];
+    var pendingBackdrops = [];
+    var navBackdrop = null;
     var normalTitle = global.document ? global.document.title : '';
     var config = {
         pinnedNav: false,
@@ -119,18 +123,31 @@
         return navDrawerOpen || nav.style.left === '0px' || nav.style.left === '0';
     }
 
+    function getNavBackdrop() {
+        if (!navBackdrop) {
+            navBackdrop = backdrop({
+                open: false,
+                removeOnClose: false,
+                zIndex: 114515,
+                fadeInSpeed: 20,
+                fadeOutSpeed: 10,
+                closeOnClick: false,
+                closeOnEsc: false,
+                onClick: function () {
+                    closeNav();
+                },
+                onClose: function () {
+                    if (navDrawerOpen) closeNav();
+                }
+            });
+        }
+        return navBackdrop;
+    }
+
     function openNav() {
         var nav = byId('mySidenav');
-        var ground = ensureGround();
         navDrawerOpen = true;
-        if (ground) {
-            ground.style.zIndex = '114515';
-            if (ground.style.display !== 'block') {
-                ground.style.opacity = '0';
-                ground.style.display = 'block';
-            }
-            fadeIn(ground, 20);
-        }
+        getNavBackdrop().open();
         if (nav) {
             nav.style.left = '0';
         }
@@ -142,10 +159,202 @@
         if (nav) {
             nav.style.left = '-260px';
         }
-        fadeOut('alertground', 10, function () {
-            var ground = byId('alertground');
-            if (ground && !navDrawerOpen) ground.style.display = 'none';
+        if (navBackdrop) {
+            navBackdrop.close();
+        } else {
+            fadeOut('alertground', 10, function () {
+                var ground = byId('alertground');
+                if (ground && !navDrawerOpen) ground.style.display = 'none';
+            });
+        }
+    }
+
+    /* ---- Backdrops (unlimited JS-declared instances) ------------------------
+     *
+     *   var mask = GAF.backdrop({ zIndex: 114515, onClick: fn });
+     *   var lazy = GAF.backdrop({ open: false, background: 'rgba(0,0,0,0.5)' });
+     *   lazy.open();
+     *   GAF.backdrop.closeAll();
+     * --------------------------------------------------------------------- */
+    function backdrop(options) {
+        options = options || {};
+        var doc = global.document;
+        var el = doc.createElement('div');
+        var classes = ['gaf-backdrop'];
+        if (options.className) classes.push(options.className);
+        el.className = classes.join(' ');
+        el.id = options.id || ('gaf-backdrop-' + (++backdropSeq));
+        el.style.display = 'none';
+        el.style.opacity = '0';
+        if (options.zIndex !== undefined && options.zIndex !== null) {
+            el.style.zIndex = String(options.zIndex);
+        }
+        if (options.background) {
+            el.style.background = options.background;
+        }
+
+        var opened = false;
+        var destroyed = false;
+        var autoOpen = options.open !== false;
+        var removeOnClose = options.removeOnClose !== undefined
+            ? Boolean(options.removeOnClose)
+            : autoOpen;
+        var closeOnClick = options.closeOnClick !== false;
+        var closeOnEsc = options.closeOnEsc !== false;
+        var fadeInSpeed = typeof options.fadeInSpeed === 'number'
+            ? options.fadeInSpeed
+            : (typeof options.speed === 'number' ? options.speed : 20);
+        var fadeOutSpeed = typeof options.fadeOutSpeed === 'number'
+            ? options.fadeOutSpeed
+            : (typeof options.speed === 'number' ? options.speed : 15);
+
+        function resolveContainer() {
+            var c = options.container;
+            if (typeof c === 'string') return doc.querySelector(c);
+            return c || doc.body;
+        }
+
+        function removeFromOpenList() {
+            var idx = openBackdrops.indexOf(ctrl);
+            if (idx !== -1) openBackdrops.splice(idx, 1);
+        }
+
+        function mount() {
+            if (destroyed) return false;
+            var parent = resolveContainer();
+            if (!parent) return false;
+            if (!el.parentNode) {
+                parent.appendChild(el);
+            }
+            return true;
+        }
+
+        function queuePending(show) {
+            for (var i = 0; i < pendingBackdrops.length; i++) {
+                if (pendingBackdrops[i].ctrl === ctrl) {
+                    pendingBackdrops[i].show = show;
+                    return;
+                }
+            }
+            pendingBackdrops.push({ ctrl: ctrl, mount: mount, show: show });
+        }
+
+        function open() {
+            if (destroyed) return ctrl;
+            if (!mount()) {
+                if (doc.readyState === 'loading') {
+                    queuePending(true);
+                }
+                return ctrl;
+            }
+            opened = true;
+            removeFromOpenList();
+            openBackdrops.push(ctrl);
+            if (el.style.display !== 'block') {
+                el.style.opacity = '0';
+                el.style.display = 'block';
+            }
+            fadeIn(el, fadeInSpeed);
+            if (typeof options.onOpen === 'function') {
+                options.onOpen(ctrl);
+            }
+            return ctrl;
+        }
+
+        function finishClose() {
+            if (opened) return;
+            el.style.display = 'none';
+            if (removeOnClose && el.parentNode) {
+                el.parentNode.removeChild(el);
+            }
+            if (typeof options.onClose === 'function') {
+                options.onClose(ctrl);
+            }
+        }
+
+        function close(immediate) {
+            if (destroyed) return ctrl;
+            opened = false;
+            removeFromOpenList();
+            stopFade(el.id);
+            if (immediate) {
+                el.style.opacity = '0';
+                finishClose();
+            } else {
+                fadeOut(el, fadeOutSpeed, finishClose);
+            }
+            return ctrl;
+        }
+
+        function toggle() {
+            return opened ? close() : open();
+        }
+
+        function setZIndex(z) {
+            if (z === null || z === undefined) {
+                el.style.removeProperty('z-index');
+            } else {
+                el.style.zIndex = String(z);
+            }
+            return ctrl;
+        }
+
+        function destroy() {
+            if (destroyed) return;
+            opened = false;
+            destroyed = true;
+            removeFromOpenList();
+            stopFade(el.id);
+            if (el.parentNode) el.parentNode.removeChild(el);
+        }
+
+        var ctrl = {
+            el: el,
+            open: open,
+            close: close,
+            toggle: toggle,
+            isOpen: function () { return opened; },
+            closeOnEsc: closeOnEsc,
+            setZIndex: setZIndex,
+            destroy: destroy
+        };
+
+        el.addEventListener('click', function (ev) {
+            if (typeof options.onClick === 'function') {
+                options.onClick(ev, ctrl);
+            }
+            if (closeOnClick && !ev.defaultPrevented) {
+                close();
+            }
         });
+
+        if (autoOpen) {
+            open();
+        } else if (!mount() && doc.readyState === 'loading') {
+            queuePending(false);
+        }
+
+        return ctrl;
+    }
+
+    function closeAllBackdrops(immediate) {
+        var list = openBackdrops.slice();
+        for (var i = list.length - 1; i >= 0; i--) {
+            list[i].close(immediate);
+        }
+    }
+
+    backdrop.closeAll = closeAllBackdrops;
+
+    function flushPendingBackdrops() {
+        while (pendingBackdrops.length) {
+            var entry = pendingBackdrops.shift();
+            if (entry.show) {
+                entry.ctrl.open();
+            } else {
+                entry.mount();
+            }
+        }
     }
 
     /* ---- Backdrop & dialogs -------------------------------------------------
@@ -260,17 +469,30 @@
 
         doc.body.appendChild(el);
 
+        var dialogBackdrop = backdrop({
+            zIndex: 114517,
+            fadeInSpeed: 20,
+            fadeOutSpeed: 15,
+            removeOnClose: true,
+            closeOnClick: false,
+            closeOnEsc: false,
+            onClick: function () {
+                api.close();
+            }
+        });
+
         var closed = false;
         var api = {
             el: el,
+            backdrop: dialogBackdrop,
             close: function (immediate) {
                 if (closed) return;
                 closed = true;
                 if (currentAlert === api) currentAlert = null;
+                dialogBackdrop.close(immediate);
                 var finish = function () {
                     if (el.parentNode) el.parentNode.removeChild(el);
                     if (typeof options.onClose === 'function') options.onClose();
-                    releaseGround();
                 };
                 if (immediate) {
                     finish();
@@ -280,7 +502,6 @@
             }
         };
 
-        raiseGround();
         el.style.display = 'block';
         fadeIn(el, 20);
 
@@ -369,7 +590,15 @@
             if (ev.key !== 'Escape' && ev.keyCode !== 27) return;
             if (currentAlert) {
                 currentAlert.close();
-            } else if (isNavOpen()) {
+                return;
+            }
+            for (var i = openBackdrops.length - 1; i >= 0; i--) {
+                if (openBackdrops[i].closeOnEsc) {
+                    openBackdrops[i].close();
+                    return;
+                }
+            }
+            if (isNavOpen()) {
                 closeNav();
             }
         });
@@ -404,6 +633,11 @@
         }
         if (options.activeBottomItem !== undefined) {
             setBottomActiveItem(options.activeBottomItem);
+        }
+        if (options.backdrops && options.backdrops.length) {
+            for (var i = 0; i < options.backdrops.length; i++) {
+                backdrop(options.backdrops[i]);
+            }
         }
         return GAF;
     }
@@ -762,6 +996,7 @@
             bindVisibility();
             bindStickyTopbar();
             bindBackdropAndJquery();
+            flushPendingBackdrops();
             flushPendingBottomBars();
             flushPendingBottomHidden();
             initExistingBottomBars();
@@ -770,6 +1005,7 @@
         bindVisibility();
         bindStickyTopbar();
         bindBackdropAndJquery();
+        flushPendingBackdrops();
         flushPendingBottomBars();
         flushPendingBottomHidden();
         initExistingBottomBars();
@@ -781,6 +1017,8 @@
         openNav: openNav,
         closeNav: closeNav,
         isNavOpen: isNavOpen,
+        backdrop: backdrop,
+        closeAllBackdrops: closeAllBackdrops,
         bottomBar: bottomBar,
         setBottomActiveItem: setBottomActiveItem,
         setBottomItemHidden: setBottomItemHidden,

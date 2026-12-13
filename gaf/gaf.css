@@ -617,7 +617,8 @@ div.sidenavimage {
 }
 
 /* ---- Backdrop & Modal Dialogs -------------------------------------------- */
-#alertground {
+#alertground,
+.gaf-backdrop {
     position: fixed;
     height: 100%;
     width: 100%;
