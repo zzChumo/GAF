@@ -13,7 +13,9 @@
     var backdropSeq = 0;
     var openBackdrops = [];
     var pendingBackdrops = [];
+    var activeAlertEntries = [];
     var navBackdrop = null;
+    var alertObserverBound = false;
     var normalTitle = global.document ? global.document.title : '';
     var config = {
         pinnedNav: false,
@@ -367,43 +369,128 @@
      *   GAF.alert('出错了');
      * --------------------------------------------------------------------- */
 
-    function ensureGround() {
-        var ground = byId('alertground');
-        if (!ground) {
-            ground = global.document.createElement('div');
-            ground.id = 'alertground';
-            ground.style.display = 'none';
-            ground.style.opacity = '0';
-            ground._gafBound = true;
-            ground.addEventListener('click', backdropClick);
-            global.document.body.appendChild(ground);
-        }
-        return ground;
+    function isInDocument(el) {
+        if (!el) return false;
+        if (typeof el.isConnected === 'boolean') return el.isConnected;
+        return Boolean(el.parentNode);
     }
 
-    function raiseGround() {
-        var ground = ensureGround();
-        ground.style.zIndex = '114517';
-        if (ground.style.display !== 'block') {
-            ground.style.opacity = '0';
-            ground.style.display = 'block';
+    function isAlertVisible(el) {
+        if (!isInDocument(el)) return false;
+        if (el.hasAttribute && el.hasAttribute('hidden')) return false;
+        if (el.style && el.style.display === 'none') return false;
+        if (typeof global.getComputedStyle === 'function') {
+            return global.getComputedStyle(el).display !== 'none';
         }
-        fadeIn(ground, 20);
-        return ground;
+        return true;
     }
 
-    function releaseGround() {
-        var ground = byId('alertground');
-        if (!ground) return;
-        if (isNavOpen()) {
-            ground.style.zIndex = '114515';
+    function nextAlertZBase() {
+        if (!activeAlertEntries.length) return 114517;
+        return activeAlertEntries[activeAlertEntries.length - 1].zBase + 2;
+    }
+
+    function attachAlertBackdrop(el, onDismiss) {
+        if (!el) return null;
+        if (el._gafBackdrop && el._gafBackdrop.isOpen()) {
+            return el._gafBackdrop;
+        }
+        var zBase = nextAlertZBase();
+        el.style.zIndex = String(zBase + 1);
+        var layer = backdrop({
+            zIndex: zBase,
+            fadeInSpeed: 20,
+            fadeOutSpeed: 15,
+            removeOnClose: true,
+            closeOnClick: false,
+            closeOnEsc: false,
+            onClick: function () {
+                if (typeof onDismiss === 'function') {
+                    onDismiss();
+                } else {
+                    detachAlertBackdrop(el);
+                    fadeOut(el, 15, function () {
+                        el.style.display = 'none';
+                    });
+                }
+            }
+        });
+        var entry = { el: el, backdrop: layer, closeFn: onDismiss, zBase: zBase };
+        el._gafBackdrop = layer;
+        el._gafAlertEntry = entry;
+        activeAlertEntries.push(entry);
+        return layer;
+    }
+
+    function detachAlertBackdrop(el, immediate) {
+        if (!el) return;
+        var entry = el._gafAlertEntry;
+        if (entry) {
+            var idx = activeAlertEntries.indexOf(entry);
+            if (idx !== -1) activeAlertEntries.splice(idx, 1);
+            delete el._gafAlertEntry;
+        }
+        if (el._gafBackdrop) {
+            var layer = el._gafBackdrop;
+            delete el._gafBackdrop;
+            layer.close(immediate);
+        }
+    }
+
+    function syncAlertElement(node) {
+        if (!node || node.nodeType !== 1 || !node.classList || !node.classList.contains('gafalert')) {
             return;
         }
-        fadeOut(ground, 15, function () {
-            if (!isNavOpen() && !currentAlert) {
-                ground.style.display = 'none';
-                ground.style.zIndex = '114515';
+        if (isAlertVisible(node)) {
+            if (!node._gafBackdrop) {
+                attachAlertBackdrop(node, node.id ? function () { alertClose(node.id); } : null);
             }
+        } else if (node._gafBackdrop) {
+            detachAlertBackdrop(node);
+        }
+    }
+
+    function observeAlerts() {
+        var doc = global.document;
+        if (alertObserverBound || !doc || !doc.body) return;
+        alertObserverBound = true;
+        var existing = doc.querySelectorAll('.gafalert');
+        for (var i = 0; i < existing.length; i++) {
+            syncAlertElement(existing[i]);
+        }
+        if (typeof global.MutationObserver !== 'function') return;
+        var observer = new global.MutationObserver(function (mutations) {
+            for (var m = 0; m < mutations.length; m++) {
+                var rec = mutations[m];
+                if (rec.type === 'attributes') {
+                    syncAlertElement(rec.target);
+                } else if (rec.type === 'childList') {
+                    for (var a = 0; a < rec.addedNodes.length; a++) {
+                        var added = rec.addedNodes[a];
+                        syncAlertElement(added);
+                        if (added && added.querySelectorAll) {
+                            var nested = added.querySelectorAll('.gafalert');
+                            for (var n = 0; n < nested.length; n++) syncAlertElement(nested[n]);
+                        }
+                    }
+                    for (var r = 0; r < rec.removedNodes.length; r++) {
+                        var removed = rec.removedNodes[r];
+                        if (removed && removed._gafBackdrop) detachAlertBackdrop(removed, true);
+                        if (removed && removed.querySelectorAll) {
+                            var nestedRem = removed.querySelectorAll('.gafalert');
+                            for (var k = 0; k < nestedRem.length; k++) {
+                                if (nestedRem[k]._gafBackdrop) detachAlertBackdrop(nestedRem[k], true);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        observer.observe(doc.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['style', 'class', 'hidden']
         });
     }
 
@@ -426,7 +513,7 @@
         if (typeof options === 'string') options = { text: options };
         options = options || {};
 
-        if (currentAlert) currentAlert.close(true);
+        if (currentAlert && !options.stack) currentAlert.close(true);
 
         var doc = global.document;
         var el = doc.createElement('div');
@@ -469,27 +556,15 @@
 
         doc.body.appendChild(el);
 
-        var dialogBackdrop = backdrop({
-            zIndex: 114517,
-            fadeInSpeed: 20,
-            fadeOutSpeed: 15,
-            removeOnClose: true,
-            closeOnClick: false,
-            closeOnEsc: false,
-            onClick: function () {
-                api.close();
-            }
-        });
-
         var closed = false;
         var api = {
             el: el,
-            backdrop: dialogBackdrop,
+            backdrop: null,
             close: function (immediate) {
                 if (closed) return;
                 closed = true;
                 if (currentAlert === api) currentAlert = null;
-                dialogBackdrop.close(immediate);
+                detachAlertBackdrop(el, immediate);
                 var finish = function () {
                     if (el.parentNode) el.parentNode.removeChild(el);
                     if (typeof options.onClose === 'function') options.onClose();
@@ -502,6 +577,9 @@
             }
         };
 
+        api.backdrop = attachAlertBackdrop(el, function () {
+            api.close();
+        });
         el.style.display = 'block';
         fadeIn(el, 20);
 
@@ -511,20 +589,22 @@
 
     /* Legacy API for alerts that are declared as markup in the page. */
     function alertOpen(id) {
-        var dlg = byId(id);
-        raiseGround();
-        if (dlg) {
-            dlg.style.display = 'block';
-            fadeIn(id, 20);
-        }
+        var dlg = typeof id === 'string' ? byId(id) : id;
+        if (!dlg) return;
+        attachAlertBackdrop(dlg, function () {
+            alertClose(dlg);
+        });
+        dlg.style.display = 'block';
+        fadeIn(dlg, 20);
     }
 
     function alertClose(id) {
-        var dlg = byId(id);
-        fadeOut(id, 15, function () {
-            if (dlg) dlg.style.display = 'none';
+        var dlg = typeof id === 'string' ? byId(id) : id;
+        if (!dlg) return;
+        detachAlertBackdrop(dlg);
+        fadeOut(dlg, 15, function () {
+            dlg.style.display = 'none';
         });
-        releaseGround();
     }
 
     function alertSideClose(id) {
@@ -532,6 +612,18 @@
     }
 
     function backdropClick() {
+        if (activeAlertEntries.length) {
+            var topAlert = activeAlertEntries[activeAlertEntries.length - 1];
+            if (typeof topAlert.closeFn === 'function') {
+                topAlert.closeFn();
+            } else {
+                detachAlertBackdrop(topAlert.el);
+                fadeOut(topAlert.el, 15, function () {
+                    topAlert.el.style.display = 'none';
+                });
+            }
+            return;
+        }
         if (currentAlert) {
             currentAlert.close();
             return;
@@ -539,7 +631,7 @@
         var alerts = global.document.querySelectorAll('.gafalert');
         for (var i = 0; i < alerts.length; i++) {
             if (global.getComputedStyle(alerts[i]).display !== 'none') {
-                alertClose(alerts[i].id);
+                alertClose(alerts[i]);
                 return;
             }
         }
@@ -588,6 +680,18 @@
         }
         global.document.addEventListener('keydown', function (ev) {
             if (ev.key !== 'Escape' && ev.keyCode !== 27) return;
+            if (activeAlertEntries.length) {
+                var topAlert = activeAlertEntries[activeAlertEntries.length - 1];
+                if (typeof topAlert.closeFn === 'function') {
+                    topAlert.closeFn();
+                } else {
+                    detachAlertBackdrop(topAlert.el);
+                    fadeOut(topAlert.el, 15, function () {
+                        topAlert.el.style.display = 'none';
+                    });
+                }
+                return;
+            }
             if (currentAlert) {
                 currentAlert.close();
                 return;
@@ -996,6 +1100,7 @@
             bindVisibility();
             bindStickyTopbar();
             bindBackdropAndJquery();
+            observeAlerts();
             flushPendingBackdrops();
             flushPendingBottomBars();
             flushPendingBottomHidden();
@@ -1005,6 +1110,7 @@
         bindVisibility();
         bindStickyTopbar();
         bindBackdropAndJquery();
+        observeAlerts();
         flushPendingBackdrops();
         flushPendingBottomBars();
         flushPendingBottomHidden();

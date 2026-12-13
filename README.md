@@ -81,9 +81,9 @@ var dialog = GAF.alert({ title: '提示', text: '...' });
 dialog.close();
 ```
 
-- 遮罩层（`.gaf-backdrop`）与弹窗 DOM 均由 JS 动态创建，关闭后自动移除；侧边栏与弹窗各自维护独立遮罩层，互不干扰。
-- 支持点击遮罩关闭、按 `Esc` 逐层关闭。
-- 旧版「在 HTML 里写 `<div id="alertground">` / `<div class="gafalert">` + `alertOpen(id)`」的用法仍兼容。
+- 任何 `.gafalert` 弹窗出现时（无论通过 `GAF.alert()`、`alertOpen()` 还是直接显隐 DOM）都会自动在其下方新建一层独立的 `.gaf-backdrop` 遮罩，关闭时自动移除。
+- 支持点击遮罩关闭、按 `Esc` 逐层关闭；侧边栏展开时打开/关闭弹窗各用独立遮罩，互不干扰。
+- 旧版「在 HTML 里写 `<div class="gafalert">` + `alertOpen(id)`」的用法仍兼容（同样会自动创建独立遮罩）。
 
 ### 遮罩层（由 JS 声明，不限制数量）
 
