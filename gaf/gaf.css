@@ -475,7 +475,8 @@ input.gaf {
 }
 
 .sidenav a.sidenav1 {
-    padding: 15px 8px 15px 30px;
+    padding: 15px 8px;
+    text-align: center;
     text-decoration: none;
     font-size: 15px;
     color: #555;
@@ -518,7 +519,7 @@ input.gaf {
 }
 
 div.sidenavimage {
-    padding-left: 30px;
+    text-align: center;
 }
 
 /* ---- Backdrop & Modal Dialogs -------------------------------------------- */
