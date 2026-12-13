@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Bug Fixes
 
+- **gaf**: Remove inherited left padding on sidenav closebtn ([`f3daf2ae`](https://github.com/zzChumo/GAF/commit/f3daf2ae9ad461c7ae812a32c1f22dd503eb20e6))
 - **gaf**: Center sidenav image and title relative to sidenav ([`407f3fec`](https://github.com/zzChumo/GAF/commit/407f3fec0d1483bd22fb5ad55b1047cc268cb151))
 - **demo**: Remove ?v= query parameters from asset URLs ([`5e1d28fa`](https://github.com/zzChumo/GAF/commit/5e1d28fa87f16bb0289d5cc3a10262d628ee5d5f))
 - **gaf**: Eliminate backdrop flash when opening the sidenav ([`d69a5527`](https://github.com/zzChumo/GAF/commit/d69a55276ec93b783bd2464eac60bd292b2dbf98))
