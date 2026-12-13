@@ -19,11 +19,13 @@
         </script>
     </head>
     <body class="bg">
+        <!-- 原 HTML 顶栏写法（已保留兼容，当前改用下方 JS 声明）：
         <ul class="top">
             <li class="top"><a onpointerdown="ripplet(arguments[0])" class="menu material-iconstop" onclick="openNav()">menu</a></li>
             <li class="top top-more"><a onpointerdown="ripplet(arguments[0])" class="menu material-iconstop" id="about-btn">more_vert</a></li>
-            <li class="top"><a class="top"><span>GS App Frame</span></a></li><!--标题-->
+            <li class="top"><a class="top"><span>GS App Frame</span></a></li>
         </ul>
+        -->
         <div id="mySidenav" class="sidenav">
             <a onpointerdown="ripplet(arguments[0])" class="closebtn" onclick="closeNav()">&times;</a>
             <div class="sidenavimage"><img src="Demo.png" alt="icon" width="40%"></div>
@@ -87,6 +89,13 @@
                 GAF.alert({ title: '提示', text: '这是一个 GAF Alert 弹窗示例。' });
             }
 
+            GAF.topBar({
+                title: 'GS App Frame',
+                actions: [
+                    { id: 'about-btn', icon: 'more_vert', liClassName: 'top-more', onClick: showAbout }
+                ]
+            });
+
             GAF.bottomBar([
                 { id: 'message-icon', icon: 'question_answer', onClick: message },
                 { id: 'people-icon', icon: 'account_circle', onClick: people },
@@ -100,7 +109,6 @@
             syncWideFirstBottomItem();
             window.addEventListener('cui:viewportchange', syncWideFirstBottomItem);
 
-            document.getElementById('about-btn').addEventListener('click', showAbout);
             document.getElementById('about-side').addEventListener('click', showAbout);
             document.getElementById('add-icon').addEventListener('click', showTip);
         </script>

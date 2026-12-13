@@ -25,6 +25,7 @@
     var visibilityBound = false;
     var scrollBound = false;
     var bottomBarBound = false;
+    var pendingTopBars = [];
     var pendingBottomBars = [];
     var pendingBottomHidden = [];
     var pendingBottomActive = null;
@@ -658,7 +659,7 @@
     function bindStickyTopbar() {
         if (scrollBound || !config.stickyTopbar) return;
         scrollBound = true;
-        var selector = typeof config.stickyTopbar === 'string' ? config.stickyTopbar : '#topul';
+        var selector = typeof config.stickyTopbar === 'string' ? config.stickyTopbar : '#topul, ul.top';
         global.addEventListener('scroll', function () {
             var topul = global.document.querySelector(selector);
             if (!topul) return;
@@ -729,6 +730,9 @@
         }
         bindVisibility();
         bindStickyTopbar();
+        if (options.topBar) {
+            topBar(options.topBar);
+        }
         if (options.bottomBar) {
             bottomBar(options.bottomBar);
         }
@@ -744,6 +748,159 @@
             }
         }
         return GAF;
+    }
+
+    function normalizeTopBarSpec(optionsOrTitle) {
+        if (typeof optionsOrTitle === 'string') {
+            return { title: optionsOrTitle };
+        }
+        if (Array.isArray(optionsOrTitle)) {
+            return { items: optionsOrTitle };
+        }
+        return optionsOrTitle || {};
+    }
+
+    function makeTopItem(doc, spec) {
+        var item = typeof spec === 'string' ? { type: 'title', text: spec } : (spec || {});
+        var li = doc.createElement('li');
+        li.className = item.liClassName ? ('top ' + item.liClassName) : 'top';
+
+        var link = doc.createElement('a');
+        if (item.id) link.id = item.id;
+
+        if (item.type === 'title' || (!item.icon && !item.type && ('title' in item || 'text' in item))) {
+            link.className = item.className ? ('top ' + item.className) : 'top';
+            var span = doc.createElement('span');
+            span.textContent = item.text !== undefined ? item.text : (item.title || '');
+            link.appendChild(span);
+            li.appendChild(link);
+            return { li: li, link: link, isTitle: true };
+        }
+
+        var isMenu = item.type === 'menu';
+        var classes = ['menu', 'material-iconstop'];
+        if (item.className) classes = [item.className];
+        link.className = classes.join(' ');
+        if (item.href) {
+            link.setAttribute('href', item.href);
+        } else {
+            link.setAttribute('role', 'button');
+        }
+        if (item.title) link.title = item.title;
+        if (item.ariaLabel) link.setAttribute('aria-label', item.ariaLabel);
+        link.textContent = item.icon || (isMenu ? 'menu' : (item.text || item.label || ''));
+
+        if (item.ripple !== false) {
+            link.addEventListener('pointerdown', function (ev) {
+                if (typeof global.ripplet === 'function') global.ripplet(ev);
+            });
+        }
+        var handler = item.onClick || item.click || item.onclick || (isMenu ? openNav : null);
+        if (typeof handler === 'function') {
+            link.addEventListener('click', function (ev) {
+                if (!item.href) ev.preventDefault();
+                handler.call(link, ev);
+            });
+        }
+        li.appendChild(link);
+        return { li: li, link: link, isTitle: false };
+    }
+
+    function mountTopBar(spec, controller) {
+        var doc = global.document;
+        if (!doc) return;
+        var container = spec.container;
+        if (typeof container === 'string') container = doc.querySelector(container);
+        if (!container) container = doc.body;
+        if (!container) return;
+
+        var existing = spec.replace !== false ? container.querySelector('#topul, ul.top') : null;
+        var ul = existing || doc.createElement('ul');
+        ul.className = spec.className ? ('top ' + spec.className) : 'top';
+        if (spec.id) ul.id = spec.id;
+        while (ul.firstChild) ul.removeChild(ul.firstChild);
+
+        var itemSpecs = [];
+        if (Array.isArray(spec.items)) {
+            itemSpecs = spec.items;
+        } else {
+            if (spec.menu !== false) {
+                var menuSpec = (spec.menu && typeof spec.menu === 'object') ? spec.menu : {};
+                var mergedMenu = { type: 'menu' };
+                for (var mk in menuSpec) {
+                    if (Object.prototype.hasOwnProperty.call(menuSpec, mk)) mergedMenu[mk] = menuSpec[mk];
+                }
+                itemSpecs.push(mergedMenu);
+            }
+            var actions = Array.isArray(spec.actions) ? spec.actions : [];
+            for (var a = 0; a < actions.length; a++) {
+                if (!actions[a].afterTitle) itemSpecs.push(actions[a]);
+            }
+            if (spec.title !== undefined && spec.title !== null) {
+                itemSpecs.push({ type: 'title', text: spec.title });
+            }
+            for (var b = 0; b < actions.length; b++) {
+                if (actions[b].afterTitle) itemSpecs.push(actions[b]);
+            }
+        }
+
+        var builtLinks = [];
+        for (var i = 0; i < itemSpecs.length; i++) {
+            var built = makeTopItem(doc, itemSpecs[i]);
+            ul.appendChild(built.li);
+            builtLinks.push(built.link);
+        }
+
+        if (!existing) {
+            if (spec.prepend !== false && container.firstChild) {
+                container.insertBefore(ul, container.firstChild);
+            } else {
+                container.appendChild(ul);
+            }
+        }
+
+        controller.el = ul;
+        controller.items = builtLinks;
+    }
+
+    /* Declare or replace the top bar from JS while keeping static HTML
+       <#topul> / <ul class="top"> markup fully supported. */
+    function topBar(optionsOrTitle) {
+        var spec = normalizeTopBarSpec(optionsOrTitle);
+        var controller = {
+            el: null,
+            items: [],
+            setTitle: function (text) {
+                if (!controller.el) {
+                    spec.title = text;
+                    return controller;
+                }
+                var span = controller.el.querySelector('a.top > span');
+                if (span) span.textContent = text;
+                return controller;
+            },
+            remove: function () {
+                if (controller.el && controller.el.parentNode) {
+                    controller.el.parentNode.removeChild(controller.el);
+                }
+                controller.el = null;
+                controller.items = [];
+            }
+        };
+
+        if (global.document && global.document.body && (typeof spec.container !== 'string' || global.document.readyState !== 'loading')) {
+            mountTopBar(spec, controller);
+        } else {
+            pendingTopBars.push({ spec: spec, controller: controller });
+        }
+        return controller;
+    }
+
+    function flushPendingTopBars() {
+        while (pendingTopBars.length) {
+            var entry = pendingTopBars.shift();
+            mountTopBar(entry.spec, entry.controller);
+        }
     }
 
     function normalizeBottomBarSpec(optionsOrItems) {
@@ -1102,6 +1259,7 @@
             bindBackdropAndJquery();
             observeAlerts();
             flushPendingBackdrops();
+            flushPendingTopBars();
             flushPendingBottomBars();
             flushPendingBottomHidden();
             initExistingBottomBars();
@@ -1112,6 +1270,7 @@
         bindBackdropAndJquery();
         observeAlerts();
         flushPendingBackdrops();
+        flushPendingTopBars();
         flushPendingBottomBars();
         flushPendingBottomHidden();
         initExistingBottomBars();
@@ -1125,6 +1284,7 @@
         isNavOpen: isNavOpen,
         backdrop: backdrop,
         closeAllBackdrops: closeAllBackdrops,
+        topBar: topBar,
         bottomBar: bottomBar,
         setBottomActiveItem: setBottomActiveItem,
         setBottomItemHidden: setBottomItemHidden,

@@ -28,11 +28,17 @@
 </script>
 ```
 
-#### 底栏（`ul.bottom`）与图标显隐控制
+#### 顶栏（`#topul` / `ul.top`）与底栏（`ul.bottom`）
 
-GAF 核心内置固定底栏样式（`ul.bottom` / `li.bottom`），除直接在 HTML 声明外，也支持通过 JS 声明，并可在任意屏幕模式下隐藏或恢复指定底栏图标选项：
+GAF 核心内置固定顶栏与底栏样式，除保留原生 HTML 写法兼容外，均支持通过 JS 声明，底栏还可在任意屏幕模式下隐藏或恢复指定图标选项：
 
 ```js
+GAF.topBar({
+    id: 'topul', // 可选
+    title: 'Demo',
+    actions: [{ id: 'about-btn', icon: 'more_vert', liClassName: 'top-more', onClick: showAbout }]
+});
+
 GAF.bottomBar([
     { id: 'message-icon', icon: 'question_answer', onClick: message },
     { id: 'people-icon', icon: 'account_circle', onClick: people },
