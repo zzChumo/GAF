@@ -9,6 +9,10 @@ on top of GS App Frame 3.12, alpha stage.
 
 ## [Unreleased]
 
+### Features
+
+- **demo**: Add bottom bar to GAF demo and reserve footer clearance ([`e53bf424`](https://github.com/zzChumo/GAF/commit/e53bf424e2019c8128496ea5592500dd76cf0e73))
+
 ### Bug Fixes
 
 - **cui**: Keep top bar title accent color over scoped ul.top link rule ([`90d8eac6`](https://github.com/zzChumo/GAF/commit/90d8eac6ea98fa79f71232d0a1aee78c10c4c8f2))
