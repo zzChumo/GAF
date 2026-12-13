@@ -5,7 +5,7 @@
  *   node scripts/verify.mjs            # static checks (no browser needed)
  *   node scripts/verify.mjs --render   # also run the headless render smoke
  *
- * Static half: CSS brace balance, `?v=` consistency with gaf/version.json, every local
+ * Static half: CSS brace balance, no `?v=` query strings on local asset URLs, every local
  * asset referenced by the demos exists, HTML tags balance, every script parses.
  *
  * Render half (`--render`): loads both demos at a wide and a narrow viewport in headless
@@ -53,17 +53,14 @@ function checkCss() {
   }
 }
 
-function checkVersion() {
-  const version = JSON.parse(read('gaf/version.json')).assetVersion;
+function checkNoVersionQuery() {
   for (const rel of HTML_FILES) {
-    const stamped = [...read(rel).matchAll(/\?v=([0-9A-Za-z._-]+)/g)].map((m) => m[1]);
-    if (!stamped.length) {
-      fail(`${rel}: no ?v= asset URLs`);
-      continue;
+    const stamped = [...read(rel).matchAll(/\?v=[0-9A-Za-z._-]+/g)].map((m) => m[0]);
+    if (stamped.length) {
+      fail(`${rel}: unexpected version query ${stamped[0]} on local asset URL`);
+    } else {
+      ok(`${rel}: no ?v= query parameters`);
     }
-    const wrong = stamped.filter((v) => v !== version);
-    if (wrong.length) fail(`${rel}: ?v=${wrong[0]} but version.json says ${version}`);
-    else ok(`${rel}: ${stamped.length} asset URLs at ?v=${version}`);
   }
 }
 
@@ -289,7 +286,7 @@ function checkRender() {
 /* ---- run ---------------------------------------------------------------- */
 
 checkCss();
-checkVersion();
+checkNoVersionQuery();
 checkAssets();
 checkHtml();
 checkScripts();
