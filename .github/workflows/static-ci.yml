@@ -1,0 +1,50 @@
+name: Static CI
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'gaf/**'
+      - 'cui/**'
+      - 'V3/**'
+      - 'CUI-V3/**'
+      - 'scripts/**'
+      - '.github/workflows/static-ci.yml'
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - 'gaf/**'
+      - 'cui/**'
+      - 'V3/**'
+      - 'CUI-V3/**'
+      - 'scripts/**'
+      - '.github/workflows/static-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-verify:
+    name: Static asset, markup & script checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check Python tooling syntax
+        run: python3 -B -m py_compile scripts/generate-changelog.py scripts/bump-version.py
+
+      - name: Run static checks
+        run: node scripts/verify.mjs
