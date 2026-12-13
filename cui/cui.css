@@ -44,7 +44,7 @@ li.top-more {
     display: none;
 }
 
-ul.top li a,
+:where(ul.top li a),
 .dropbtn {
     display: inline-block;
     color: #555;
@@ -55,7 +55,7 @@ ul.top li a,
     cursor: default;
 }
 
-ul.top li a:hover,
+:where(ul.top li a:hover),
 .dropdown:hover,
 .dropbtn {
     background-color: #00000000;
@@ -336,12 +336,12 @@ a.setting-a div {
         color: #2ffffe;
     }
 
-    ul.top li a,
+    :where(ul.top li a),
     a.top {
         color: var(--cui-text-dark);
     }
 
-    ul.top li a:hover {
+    :where(ul.top li a:hover) {
         background: #ffffff33;
     }
 
