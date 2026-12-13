@@ -88,6 +88,13 @@
                 GAF.alert({ title: '提示', text: '这是一个 GAF Alert 弹窗示例。' });
             }
 
+            function syncWideFirstBottomItem() {
+                GAF.setBottomItemHidden('li.bottom > a:first-child', CUI.isWideActive());
+            }
+
+            syncWideFirstBottomItem();
+            window.addEventListener('cui:viewportchange', syncWideFirstBottomItem);
+
             document.getElementById('about-btn').addEventListener('click', showAbout);
             document.getElementById('about-side').addEventListener('click', showAbout);
             document.getElementById('add-icon').addEventListener('click', showTip);

@@ -18,7 +18,7 @@
    Version: 3.12-1.00_release | WTFPL v2
    ========================================================================== */
 
-/* ---- Top & Bottom Navigation Bars ---------------------------------------- */
+/* ---- Top Navigation Bar ------------------------------------------------ */
 ul.top {
     list-style-type: none;
     margin: 0;
@@ -35,20 +35,6 @@ ul.top {
     z-index: var(--gaf-z-bar);
 }
 
-ul.bottom {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background-color: var(--gaf-surface);
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    letter-spacing: 0px;
-    z-index: var(--gaf-z-bar);
-}
-
 li.top {
     display: flex;
     align-items: center;
@@ -58,14 +44,7 @@ li.top-more {
     display: none;
 }
 
-li.bottom {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 48px;
-}
-
-li a,
+ul.top li a,
 .dropbtn {
     display: inline-block;
     color: #555;
@@ -76,27 +55,15 @@ li a,
     cursor: default;
 }
 
-li a:hover,
+ul.top li a:hover,
 .dropdown:hover,
 .dropbtn {
     background-color: #00000000;
 }
 
-a.material-iconstop {
-    font-family: 'Material Icons';
-    display: inline-block;
+ul.bottom a.material-iconstop,
+li.bottom > a {
     color: var(--cui-ink);
-    font-size: 24px;
-    text-align: center;
-    margin-top: 13px;
-    margin-bottom: 13px;
-    padding: 7px 20px;
-    text-decoration: none;
-    border-radius: 50px;
-}
-
-a.material-iconstop:hover {
-    background-color: #00000033;
 }
 
 a.top {
@@ -369,12 +336,12 @@ a.setting-a div {
         color: #2ffffe;
     }
 
-    li a,
+    ul.top li a,
     a.top {
         color: var(--cui-text-dark);
     }
 
-    li a:hover {
+    ul.top li a:hover {
         background: #ffffff33;
     }
 
@@ -398,6 +365,11 @@ a.setting-a div {
 
     ul.bottom {
         background-color: var(--cui-bottom-dark);
+    }
+
+    ul.bottom a.material-iconstop,
+    li.bottom > a {
+        color: var(--cui-text-dark);
     }
 
     ul.bottom a:hover {
@@ -521,14 +493,6 @@ a.setting-a div {
         background-color: transparent;
         box-shadow: none;
     }
-
-    html.cui-wide ul.bottom li.bottom > a:first-child {
-        display: none;
-    }
-
-    html.cui-wide ul.bottom li.bottom > a:nth-child(2) {
-        background: var(--cui-chip-light);
-    }
 }
 
 @media screen and (min-width:680px) and (prefers-color-scheme: dark) {
@@ -547,10 +511,6 @@ a.setting-a div {
 
     html.cui-wide ul.bottom {
         background-color: transparent;
-    }
-
-    html.cui-wide ul.bottom li.bottom > a:nth-child(2) {
-        background: var(--cui-chip-dark);
     }
 
     html.cui-wide article {

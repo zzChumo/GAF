@@ -165,6 +165,7 @@ const PROBE = \`(() => {
   return {
     tab: document.documentElement.getAttribute('data-tab'),
     message: display('#message'), people: display('#people'), settings: display('#settings'),
+    firstBottomItem: display('#message-icon'),
     fab: getComputedStyle(document.getElementById('add-icon')).bottom,
     fonts: [document.fonts.check('24px "Material Icons"'), document.fonts.check('23px "Google Sans"')],
     titleSpanHeight: span ? +span.getBoundingClientRect().height.toFixed(2) : null,
@@ -264,12 +265,16 @@ function checkRender() {
   const wide = r.wideInit;
   if (wide.message !== 'block' || wide.people !== 'block' || wide.settings !== 'none')
     fail(`render: wide first paint is ${wide.message}/${wide.people}/${wide.settings}, expected block/block/none`);
+  if (wide.firstBottomItem !== 'none')
+    fail(`render: wide first bottom item is ${wide.firstBottomItem}, expected none`);
   if (r.wideSettings.settings !== 'block' || r.wideSettings.people !== 'none' || r.wideSettings.message !== 'block')
     fail(`render: wide settings tab is ${r.wideSettings.message}/${r.wideSettings.people}/${r.wideSettings.settings}`);
 
   const narrow = r.narrowInit;
   if (narrow.message !== 'block' || narrow.people !== 'none' || narrow.settings !== 'none')
     fail(`render: narrow first paint is ${narrow.message}/${narrow.people}/${narrow.settings}, expected block/none/none`);
+  if (narrow.firstBottomItem !== 'inline-block')
+    fail(`render: narrow first bottom item is ${narrow.firstBottomItem}, expected inline-block`);
   if (narrow.fab !== '85px') fail(`render: narrow first-paint composer button is ${narrow.fab}, expected 85px`);
   if (r.narrowPeople.people !== 'block' || r.narrowPeople.message !== 'none')
     fail(`render: narrow people tab is ${r.narrowPeople.message}/${r.narrowPeople.people}`);

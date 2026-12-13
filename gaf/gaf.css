@@ -258,6 +258,54 @@ a.menu:hover {
     display: block;
 }
 
+/* ---- Bottom Navigation Bar (ul.bottom) ----------------------------------- */
+ul.bottom {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--gaf-surface);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    letter-spacing: 0px;
+    z-index: var(--gaf-z-bar);
+}
+
+li.bottom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 48px;
+}
+
+ul.bottom a.material-iconstop,
+li.bottom > a {
+    font-family: 'Material Icons';
+    display: inline-block;
+    color: #333;
+    font-size: 24px;
+    text-align: center;
+    margin-top: 13px;
+    margin-bottom: 13px;
+    padding: 7px 20px;
+    text-decoration: none;
+    border-radius: var(--gaf-radius-pill);
+    cursor: pointer;
+}
+
+ul.bottom a.material-iconstop:hover,
+li.bottom > a:hover {
+    background-color: #00000033;
+}
+
+ul.bottom a.material-iconstop.gaf-hidden,
+li.bottom > a.gaf-hidden,
+ul.bottom [hidden] {
+    display: none;
+}
+
 .gaf-drop {
     position: static;
 }
@@ -731,6 +779,20 @@ div.sidenavimage {
     #topul a.menu:hover {
         background: #222;
         color: #eee;
+    }
+
+    ul.bottom {
+        background-color: #222;
+    }
+
+    ul.bottom a.material-iconstop,
+    li.bottom > a {
+        color: #eee;
+    }
+
+    ul.bottom a.material-iconstop:hover,
+    li.bottom > a:hover {
+        background-color: #ffffff22;
     }
 
     :where(body.bg p) {

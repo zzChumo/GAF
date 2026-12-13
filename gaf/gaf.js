@@ -18,6 +18,7 @@
     };
     var visibilityBound = false;
     var scrollBound = false;
+    var pendingBottomHidden = [];
 
     function byId(id) {
         return global.document.getElementById(id);
@@ -392,7 +393,84 @@
         }
         bindVisibility();
         bindStickyTopbar();
+        if (options.hiddenBottomItems) {
+            setBottomItemHidden(options.hiddenBottomItems, true);
+        }
         return GAF;
+    }
+
+    function resolveBottomItems(target) {
+        var doc = global.document;
+        if (!doc || target === null || target === undefined) return [];
+        if (target.nodeType === 1) return [target];
+        if (typeof target === 'number') {
+            var list = doc.querySelectorAll('ul.bottom li.bottom > a, ul.bottom > a');
+            return list[target] ? [list[target]] : [];
+        }
+        if (typeof target === 'string') {
+            var el = byId(target);
+            if (el) return [el];
+            var bar = doc.querySelector('ul.bottom');
+            if (bar) {
+                try {
+                    var scoped = bar.querySelectorAll(target);
+                    if (scoped.length) return Array.prototype.slice.call(scoped);
+                } catch (e) {}
+            }
+            try {
+                return Array.prototype.slice.call(doc.querySelectorAll(target));
+            } catch (e) {
+                return [];
+            }
+        }
+        if (typeof target.length === 'number') {
+            var out = [];
+            for (var i = 0; i < target.length; i++) {
+                out = out.concat(resolveBottomItems(target[i]));
+            }
+            return out;
+        }
+        return [];
+    }
+
+    function applyBottomItemHidden(target, hidden) {
+        var items = resolveBottomItems(target);
+        var hide = hidden !== false;
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.toggle('gaf-hidden', hide);
+            if (hide) {
+                items[i].setAttribute('aria-hidden', 'true');
+            } else {
+                items[i].removeAttribute('aria-hidden');
+            }
+        }
+        return items.length;
+    }
+
+    /* Hide or show a bottom-bar icon item regardless of viewport mode.
+       Accepts an Element, an id/CSS selector, a 0-based index, or an array. */
+    function setBottomItemHidden(target, hidden) {
+        var hide = hidden === undefined ? true : Boolean(hidden);
+        var count = applyBottomItemHidden(target, hide);
+        if (!count && global.document && global.document.readyState === 'loading') {
+            pendingBottomHidden.push({ target: target, hidden: hide });
+        }
+        return GAF;
+    }
+
+    function hideBottomItem(target) {
+        return setBottomItemHidden(target, true);
+    }
+
+    function showBottomItem(target) {
+        return setBottomItemHidden(target, false);
+    }
+
+    function flushPendingBottomHidden() {
+        while (pendingBottomHidden.length) {
+            var entry = pendingBottomHidden.shift();
+            applyBottomItemHidden(entry.target, entry.hidden);
+        }
     }
 
     function aHref(url) {
@@ -420,11 +498,13 @@
             bindVisibility();
             bindStickyTopbar();
             bindBackdropAndJquery();
+            flushPendingBottomHidden();
         });
     } else {
         bindVisibility();
         bindStickyTopbar();
         bindBackdropAndJquery();
+        flushPendingBottomHidden();
     }
 
     var GAF = {
@@ -433,6 +513,9 @@
         openNav: openNav,
         closeNav: closeNav,
         isNavOpen: isNavOpen,
+        setBottomItemHidden: setBottomItemHidden,
+        hideBottomItem: hideBottomItem,
+        showBottomItem: showBottomItem,
         alert: alert,
         alertOpen: alertOpen,
         alertClose: alertClose,

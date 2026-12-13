@@ -42,6 +42,9 @@
         } else {
             applyTab(state.activeTab);
         }
+        if (typeof global.dispatchEvent === 'function' && typeof global.Event === 'function') {
+            global.dispatchEvent(new global.Event('cui:viewportchange'));
+        }
     }
 
     function setWideMode(enabled) {
