@@ -377,6 +377,8 @@ ul.bottom [hidden] {
 
 /* ---- Buttons & Floating Actions ------------------------------------------ */
 a.z {
+    display: inline-block;
+    margin: 6px 4px;
     padding: 15px 30px;
     color: #fff;
     letter-spacing: 1px;
@@ -394,6 +396,8 @@ a.z:hover {
 }
 
 a.zcantuse {
+    display: inline-block;
+    margin: 6px 4px;
     padding: 15px 30px;
     color: #fff;
     letter-spacing: 1px;
