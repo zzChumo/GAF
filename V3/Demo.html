@@ -63,6 +63,7 @@
             <p class="z">©版权所有。GS Team 2017-2022，保留一切权利。</p>
             <br>
         </footer>
+        <!-- 原 HTML 底栏写法（已保留兼容，当前改用下方 JS 声明）：
         <ul class="bottom">
             <li class="bottom">
                 <a onpointerdown="ripplet(arguments[0])" class="material-iconstop">
@@ -76,7 +77,14 @@
                 </a>
             </li>
         </ul>
+        -->
         <script>
+            GAF.bottomBar([
+                { icon: 'question_answer' },
+                { icon: 'account_circle' },
+                { icon: 'settings' }
+            ]);
+
             document.getElementById('about-side').addEventListener('click', function () {
                 GAF.alert({
                     title: '关于',

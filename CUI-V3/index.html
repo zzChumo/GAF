@@ -34,6 +34,7 @@
             <a onpointerdown="ripplet(arguments[0])" id="about-side"><div class="material-icons">info</div>&nbsp;&nbsp;关于</a>
             <!--这里是侧边栏内容-->
         </div>
+        <!-- 原 HTML 底栏写法（已保留兼容，当前改用下方 JS 声明）：
         <ul class="bottom">
             <li class="bottom">
                 <a onpointerdown="ripplet(arguments[0])" onclick="message()" class="material-iconstop" id="message-icon">
@@ -47,6 +48,7 @@
                 </a>
             </li>
         </ul>
+        -->
         <a onpointerdown="ripplet(arguments[0])" class="float" id="add-icon">add</a>
         <article id="message">
             <br><br><br><br><br><br>
@@ -87,6 +89,12 @@
             function showTip() {
                 GAF.alert({ title: '提示', text: '这是一个 GAF Alert 弹窗示例。' });
             }
+
+            GAF.bottomBar([
+                { id: 'message-icon', icon: 'question_answer', onClick: message },
+                { id: 'people-icon', icon: 'account_circle', onClick: people },
+                { id: 'settings-icon', icon: 'settings', onClick: settings }
+            ]);
 
             function syncWideFirstBottomItem() {
                 GAF.setBottomItemHidden('li.bottom > a:first-child', CUI.isWideActive());

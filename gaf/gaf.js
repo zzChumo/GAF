@@ -18,6 +18,7 @@
     };
     var visibilityBound = false;
     var scrollBound = false;
+    var pendingBottomBars = [];
     var pendingBottomHidden = [];
 
     function byId(id) {
@@ -393,10 +394,131 @@
         }
         bindVisibility();
         bindStickyTopbar();
+        if (options.bottomBar) {
+            bottomBar(options.bottomBar);
+        }
         if (options.hiddenBottomItems) {
             setBottomItemHidden(options.hiddenBottomItems, true);
         }
         return GAF;
+    }
+
+    function normalizeBottomBarSpec(optionsOrItems) {
+        if (Array.isArray(optionsOrItems)) {
+            return { items: optionsOrItems };
+        }
+        return optionsOrItems || {};
+    }
+
+    function makeBottomItem(doc, spec) {
+        var item = typeof spec === 'string' ? { icon: spec } : (spec || {});
+        var link = doc.createElement('a');
+        var classes = ['material-iconstop'];
+        if (item.className) classes.push(item.className);
+        link.className = classes.join(' ');
+        if (item.id) link.id = item.id;
+        if (item.href) {
+            link.setAttribute('href', item.href);
+        } else {
+            link.setAttribute('role', 'button');
+        }
+        if (item.title) link.title = item.title;
+        if (item.ariaLabel) link.setAttribute('aria-label', item.ariaLabel);
+        link.textContent = item.icon || item.text || item.label || '';
+
+        if (item.ripple !== false) {
+            link.addEventListener('pointerdown', function (ev) {
+                if (typeof global.ripplet === 'function') global.ripplet(ev);
+            });
+        }
+        var handler = item.onClick || item.click || item.onclick;
+        if (typeof handler === 'function') {
+            link.addEventListener('click', function (ev) {
+                if (!item.href) ev.preventDefault();
+                handler.call(link, ev);
+            });
+        }
+        if (item.hidden) {
+            applyBottomItemHidden(link, true);
+        }
+        return link;
+    }
+
+    function mountBottomBar(spec, controller) {
+        var doc = global.document;
+        if (!doc) return;
+        var container = spec.container;
+        if (typeof container === 'string') container = doc.querySelector(container);
+        if (!container) container = doc.body;
+        if (!container) return;
+
+        var existing = spec.replace !== false ? container.querySelector('ul.bottom') : null;
+        var ul = existing || doc.createElement('ul');
+        ul.className = 'bottom';
+        while (ul.firstChild) ul.removeChild(ul.firstChild);
+
+        var li = doc.createElement('li');
+        li.className = 'bottom';
+        var rawItems = Array.isArray(spec.items) ? spec.items : [];
+        var built = [];
+        for (var i = 0; i < rawItems.length; i++) {
+            var node = makeBottomItem(doc, rawItems[i]);
+            li.appendChild(node);
+            built.push(node);
+        }
+        ul.appendChild(li);
+        if (!existing) container.appendChild(ul);
+
+        controller.el = ul;
+        controller.list = li;
+        controller.items = built;
+
+        if (spec.hidden) {
+            setBottomItemHidden(spec.hidden, true);
+        }
+        flushPendingBottomHidden();
+    }
+
+    /* Declare or replace the bottom navigation bar from JS while keeping
+       static HTML <ul class="bottom"> markup fully supported. */
+    function bottomBar(optionsOrItems) {
+        var spec = normalizeBottomBarSpec(optionsOrItems);
+        var controller = {
+            el: null,
+            list: null,
+            items: [],
+            setItemHidden: function (target, hidden) {
+                return setBottomItemHidden(target, hidden);
+            },
+            hideItem: function (target) {
+                return hideBottomItem(target);
+            },
+            showItem: function (target) {
+                return showBottomItem(target);
+            },
+            remove: function () {
+                if (controller.el && controller.el.parentNode) {
+                    controller.el.parentNode.removeChild(controller.el);
+                }
+                controller.el = null;
+                controller.list = null;
+                controller.items = [];
+            }
+        };
+
+        if (global.document && global.document.body && (typeof spec.container !== 'string' || global.document.readyState !== 'loading')) {
+            mountBottomBar(spec, controller);
+        } else {
+            pendingBottomBars.push({ spec: spec, controller: controller });
+        }
+        return controller;
+    }
+
+    function flushPendingBottomBars() {
+        while (pendingBottomBars.length) {
+            var entry = pendingBottomBars.shift();
+            mountBottomBar(entry.spec, entry.controller);
+        }
     }
 
     function resolveBottomItems(target) {
@@ -498,12 +620,14 @@
             bindVisibility();
             bindStickyTopbar();
             bindBackdropAndJquery();
+            flushPendingBottomBars();
             flushPendingBottomHidden();
         });
     } else {
         bindVisibility();
         bindStickyTopbar();
         bindBackdropAndJquery();
+        flushPendingBottomBars();
         flushPendingBottomHidden();
     }
 
@@ -513,6 +637,7 @@
         openNav: openNav,
         closeNav: closeNav,
         isNavOpen: isNavOpen,
+        bottomBar: bottomBar,
         setBottomItemHidden: setBottomItemHidden,
         hideBottomItem: hideBottomItem,
         showBottomItem: showBottomItem,

@@ -30,9 +30,15 @@
 
 #### 底栏（`ul.bottom`）与图标显隐控制
 
-GAF 核心内置固定底栏样式（`ul.bottom` / `li.bottom`），并可通过 JS 在任意屏幕模式下隐藏或恢复指定底栏图标选项：
+GAF 核心内置固定底栏样式（`ul.bottom` / `li.bottom`），除直接在 HTML 声明外，也支持通过 JS 声明，并可在任意屏幕模式下隐藏或恢复指定底栏图标选项：
 
 ```js
+GAF.bottomBar([
+    { id: 'message-icon', icon: 'question_answer', onClick: message },
+    { id: 'people-icon', icon: 'account_circle', onClick: people },
+    { id: 'settings-icon', icon: 'settings', onClick: settings }
+]);
+
 GAF.hideBottomItem('#message-icon');            // 隐藏指定底栏图标（支持元素、id/选择器、索引或数组）
 GAF.showBottomItem('#message-icon');            // 恢复显示
 GAF.setBottomItemHidden('li.bottom > a:first-child', true); // 按条件切换显隐
