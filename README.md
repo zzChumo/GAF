@@ -39,6 +39,7 @@ GAF.bottomBar([
     { id: 'settings-icon', icon: 'settings', onClick: settings }
 ]);
 
+GAF.setBottomActiveItem('#people-icon');        // 切换底栏激活的绿色药丸背景（未声明时默认激活首项）
 GAF.hideBottomItem('#message-icon');            // 隐藏指定底栏图标（支持元素、id/选择器、索引或数组）
 GAF.showBottomItem('#message-icon');            // 恢复显示
 GAF.setBottomItemHidden('li.bottom > a:first-child', true); // 按条件切换显隐

@@ -18,8 +18,10 @@
     };
     var visibilityBound = false;
     var scrollBound = false;
+    var bottomBarBound = false;
     var pendingBottomBars = [];
     var pendingBottomHidden = [];
+    var pendingBottomActive = null;
 
     function byId(id) {
         return global.document.getElementById(id);
@@ -400,6 +402,9 @@
         if (options.hiddenBottomItems) {
             setBottomItemHidden(options.hiddenBottomItems, true);
         }
+        if (options.activeBottomItem !== undefined) {
+            setBottomActiveItem(options.activeBottomItem);
+        }
         return GAF;
     }
 
@@ -432,16 +437,80 @@
             });
         }
         var handler = item.onClick || item.click || item.onclick;
-        if (typeof handler === 'function') {
-            link.addEventListener('click', function (ev) {
-                if (!item.href) ev.preventDefault();
+        link.addEventListener('click', function (ev) {
+            if (!item.href) ev.preventDefault();
+            setBottomActiveItem(link);
+            if (typeof handler === 'function') {
                 handler.call(link, ev);
-            });
-        }
+            }
+        });
         if (item.hidden) {
             applyBottomItemHidden(link, true);
         }
         return link;
+    }
+
+    function getBarItems(bar) {
+        if (!bar) return [];
+        var list = bar.querySelectorAll('li.bottom > a');
+        if (!list.length) list = bar.querySelectorAll('a');
+        return Array.prototype.slice.call(list);
+    }
+
+    function findBarForItem(el) {
+        var cur = el;
+        while (cur && cur.nodeType === 1) {
+            if (cur.tagName === 'UL' && cur.classList && cur.classList.contains('bottom')) {
+                return cur;
+            }
+            cur = cur.parentNode;
+        }
+        return global.document ? global.document.querySelector('ul.bottom') : null;
+    }
+
+    function pickDefaultBottomItem(items) {
+        for (var i = 0; i < items.length; i++) {
+            if (!items[i].classList.contains('gaf-hidden') && !items[i].hasAttribute('hidden')) {
+                return items[i];
+            }
+        }
+        return items[0] || null;
+    }
+
+    function activateBottomElement(el) {
+        if (!el) return;
+        var bar = findBarForItem(el);
+        var items = getBarItems(bar);
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.remove('gaf-bottom-active');
+            items[i].removeAttribute('aria-current');
+        }
+        el.classList.add('gaf-bottom-active');
+        el.setAttribute('aria-current', 'page');
+    }
+
+    function setBottomActiveItem(target) {
+        if (target === false || target === null) {
+            pendingBottomActive = target;
+            var doc = global.document;
+            var bar = doc && doc.querySelector('ul.bottom');
+            var items = getBarItems(bar);
+            for (var i = 0; i < items.length; i++) {
+                items[i].classList.remove('gaf-bottom-active');
+                items[i].removeAttribute('aria-current');
+            }
+            return GAF;
+        }
+        var found = resolveBottomItems(target);
+        if (!found.length) {
+            if (global.document && global.document.readyState === 'loading') {
+                pendingBottomActive = target;
+            }
+            return GAF;
+        }
+        pendingBottomActive = null;
+        activateBottomElement(found[0]);
+        return GAF;
     }
 
     function mountBottomBar(spec, controller) {
@@ -461,8 +530,13 @@
         li.className = 'bottom';
         var rawItems = Array.isArray(spec.items) ? spec.items : [];
         var built = [];
+        var declaredActive = null;
         for (var i = 0; i < rawItems.length; i++) {
-            var node = makeBottomItem(doc, rawItems[i]);
+            var raw = rawItems[i];
+            var node = makeBottomItem(doc, raw);
+            if (raw && typeof raw === 'object' && raw.active) {
+                declaredActive = node;
+            }
             li.appendChild(node);
             built.push(node);
         }
@@ -477,6 +551,27 @@
             setBottomItemHidden(spec.hidden, true);
         }
         flushPendingBottomHidden();
+
+        if (declaredActive) {
+            activateBottomElement(declaredActive);
+        } else if (spec.active !== undefined) {
+            if (spec.active !== false && spec.active !== null) {
+                if (typeof spec.active === 'number' && built[spec.active]) {
+                    activateBottomElement(built[spec.active]);
+                } else {
+                    setBottomActiveItem(spec.active);
+                }
+            }
+        } else if (pendingBottomActive !== null) {
+            if (pendingBottomActive !== false) {
+                var pending = pendingBottomActive;
+                pendingBottomActive = null;
+                setBottomActiveItem(pending);
+            }
+        } else if (built.length) {
+            var def = pickDefaultBottomItem(built);
+            if (def) activateBottomElement(def);
+        }
     }
 
     /* Declare or replace the bottom navigation bar from JS while keeping
@@ -518,6 +613,53 @@
         while (pendingBottomBars.length) {
             var entry = pendingBottomBars.shift();
             mountBottomBar(entry.spec, entry.controller);
+        }
+    }
+
+    function initExistingBottomBars() {
+        var doc = global.document;
+        if (!doc) return;
+        if (!bottomBarBound) {
+            bottomBarBound = true;
+            doc.addEventListener('click', function (ev) {
+                var target = ev.target;
+                while (target && target !== doc && target.nodeType === 1) {
+                    if (target.tagName === 'A' && target.parentNode &&
+                        target.parentNode.classList && target.parentNode.classList.contains('bottom') &&
+                        findBarForItem(target)) {
+                        activateBottomElement(target);
+                        return;
+                    }
+                    target = target.parentNode;
+                }
+            });
+        }
+        if (pendingBottomActive !== null) {
+            if (pendingBottomActive !== false) {
+                var pending = pendingBottomActive;
+                pendingBottomActive = null;
+                setBottomActiveItem(pending);
+            }
+            return;
+        }
+        var bars = doc.querySelectorAll('ul.bottom');
+        for (var i = 0; i < bars.length; i++) {
+            var items = getBarItems(bars[i]);
+            if (!items.length) continue;
+            var hasActive = false;
+            for (var j = 0; j < items.length; j++) {
+                if (items[j].classList.contains('gaf-bottom-active') ||
+                    items[j].hasAttribute('data-active') ||
+                    items[j].getAttribute('aria-current') === 'page') {
+                    items[j].classList.add('gaf-bottom-active');
+                    hasActive = true;
+                    break;
+                }
+            }
+            if (!hasActive) {
+                var def = pickDefaultBottomItem(items);
+                if (def) activateBottomElement(def);
+            }
         }
     }
 
@@ -622,6 +764,7 @@
             bindBackdropAndJquery();
             flushPendingBottomBars();
             flushPendingBottomHidden();
+            initExistingBottomBars();
         });
     } else {
         bindVisibility();
@@ -629,6 +772,7 @@
         bindBackdropAndJquery();
         flushPendingBottomBars();
         flushPendingBottomHidden();
+        initExistingBottomBars();
     }
 
     var GAF = {
@@ -638,6 +782,7 @@
         closeNav: closeNav,
         isNavOpen: isNavOpen,
         bottomBar: bottomBar,
+        setBottomActiveItem: setBottomActiveItem,
         setBottomItemHidden: setBottomItemHidden,
         hideBottomItem: hideBottomItem,
         showBottomItem: showBottomItem,

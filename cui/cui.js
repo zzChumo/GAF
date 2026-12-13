@@ -58,6 +58,9 @@
     function applyTab(tab) {
         state.activeTab = tab;
         global.document.documentElement.setAttribute('data-tab', tab);
+        if (global.GAF && typeof global.GAF.setBottomActiveItem === 'function') {
+            global.GAF.setBottomActiveItem('#' + tab + '-icon');
+        }
     }
 
     function showTab(tab) {
@@ -146,6 +149,11 @@
     }
 
     global.addEventListener('resize', syncViewport);
+    if (global.document && global.document.readyState === 'loading') {
+        global.document.addEventListener('DOMContentLoaded', function () {
+            applyTab(state.activeTab);
+        });
+    }
 
     var CUI = {
         version: VERSION,

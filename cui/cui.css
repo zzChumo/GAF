@@ -376,6 +376,10 @@ a.setting-a div {
         background: #222;
     }
 
+    ul.bottom a.gaf-bottom-active {
+        background: var(--cui-chip-dark);
+    }
+
     a.float {
         background: #005144;
         color: var(--cui-accent);

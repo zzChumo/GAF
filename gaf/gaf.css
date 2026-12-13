@@ -10,6 +10,8 @@
     --gaf-accent: #00ccaa;
     --gaf-accent-hover: #00aa88;
     --gaf-surface: #f2fffd;
+    --gaf-chip-light: rgb(185, 255, 237);
+    --gaf-chip-dark: #2c4e46;
     --gaf-radius-pill: 50px;
     --gaf-radius-card: 20px;
     --gaf-z-float: 114513;
@@ -285,6 +287,7 @@ li.bottom > a {
     font-family: 'Material Icons';
     display: inline-block;
     color: #333;
+    background: transparent;
     font-size: 24px;
     text-align: center;
     margin-top: 13px;
@@ -293,11 +296,17 @@ li.bottom > a {
     text-decoration: none;
     border-radius: var(--gaf-radius-pill);
     cursor: pointer;
+    transition: background-color 0.25s;
 }
 
 ul.bottom a.material-iconstop:hover,
 li.bottom > a:hover {
     background-color: #00000033;
+}
+
+ul.bottom a.material-iconstop.gaf-bottom-active,
+li.bottom > a.gaf-bottom-active {
+    background: var(--gaf-chip-light);
 }
 
 ul.bottom a.material-iconstop.gaf-hidden,
@@ -805,6 +814,11 @@ div.sidenavimage {
     ul.bottom a.material-iconstop:hover,
     li.bottom > a:hover {
         background-color: #ffffff22;
+    }
+
+    ul.bottom a.material-iconstop.gaf-bottom-active,
+    li.bottom > a.gaf-bottom-active {
+        background: var(--gaf-chip-dark);
     }
 
     :where(body.bg p) {
