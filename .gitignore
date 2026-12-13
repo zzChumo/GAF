@@ -1,2 +1,4 @@
 # Local agent workflow instructions: kept on this machine only, never published.
 /AGENTS.md
+/dist/
+scripts/__pycache__/

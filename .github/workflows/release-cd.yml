@@ -1,0 +1,119 @@
+name: Release CD
+
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build min.js/min.css for (defaults to current tag ref)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-attach:
+    name: Build min.js / min.css & attach to Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *)
+              echo "::error::Expected a v* tag, got '$TAG'"
+              exit 1
+              ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout tagged ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run static checks before build
+        run: |
+          python3 -m py_compile scripts/generate-changelog.py scripts/bump-version.py
+          node --check scripts/build-min.mjs
+          node scripts/verify.mjs
+
+      - name: Install minifier (esbuild) outside repo
+        run: npm --prefix /tmp/gaf-tools install --no-save esbuild
+
+      - name: Build minified JS and CSS
+        run: |
+          node scripts/build-min.mjs \
+            --esbuild /tmp/gaf-tools/node_modules/.bin/esbuild \
+            --out dist
+          ls -lh dist/
+
+      - name: Upload minified assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          ASSETS=(
+            dist/gaf.min.js
+            dist/gaf.min.css
+            dist/cui.min.js
+            dist/cui.min.css
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || true)"
+            if [ -n "$PREV_TAG" ]; then
+              python3 scripts/generate-changelog.py \
+                --from "$PREV_TAG" \
+                --to "$TAG" \
+                --title "$VERSION" \
+                --output /tmp/release-notes.md
+            else
+              python3 scripts/generate-changelog.py \
+                --to "$TAG" \
+                --title "$VERSION" \
+                --output /tmp/release-notes.md
+            fi
+
+            PRERELEASE_FLAG=""
+            case "$VERSION" in
+              *Alpha*|*alpha*|*Beta*|*beta*|*Pre*|*pre*|*RC*|*rc*)
+                PRERELEASE_FLAG="--prerelease"
+                ;;
+            esac
+
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "$VERSION" \
+              --notes-file /tmp/release-notes.md \
+              $PRERELEASE_FLAG
+          fi
