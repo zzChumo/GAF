@@ -7,6 +7,12 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
 Versions follow `<GAF version>-<CUI version>_<stage>`: `3.12-1.00_Alpha` is ChatUI 1.00
 on top of GS App Frame 3.12, alpha stage.
 
+## [Unreleased]
+
+### Bug Fixes
+
+- **gaf**: Make pill buttons inline-block with margin to prevent overlap ([`32c4e1ce`](https://github.com/zzChumo/GAF/commit/32c4e1ce6cd54834e329b80b476d985609b41f40))
+
 ## [3.12-1.00] - 2026-12-13
 
 ### Features
