@@ -530,6 +530,7 @@ div.sidenavimage {
     top: 0;
     background: #00000066;
     display: none;
+    opacity: 0;
     z-index: var(--gaf-z-backdrop);
 }
 

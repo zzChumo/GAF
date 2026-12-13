@@ -27,26 +27,50 @@
         return global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches;
     }
 
+    var nextFrame = global.requestAnimationFrame
+        ? global.requestAnimationFrame.bind(global)
+        : function (cb) { return global.setTimeout(function () { cb(Date.now()); }, 16); };
+    var cancelFrame = global.cancelAnimationFrame
+        ? global.cancelAnimationFrame.bind(global)
+        : global.clearTimeout.bind(global);
+    var nowMs = (global.performance && typeof global.performance.now === 'function')
+        ? function () { return global.performance.now(); }
+        : function () { return Date.now(); };
+
+    function stopFade(key) {
+        if (fadeTimers[key]) {
+            cancelFrame(fadeTimers[key]);
+            delete fadeTimers[key];
+        }
+    }
+
     function fadeIn(element, speed) {
         var el = typeof element === 'string' ? byId(element) : element;
         if (!el) return;
         var key = el.id || element;
-        if (fadeTimers[key]) {
-            clearInterval(fadeTimers[key]);
-            delete fadeTimers[key];
+        stopFade(key);
+        if (el.style.opacity === '') {
+            el.style.opacity = '0';
         }
-        if (el.style.opacity != 1) {
-            var stepMs = speed || 30;
-            var num = parseFloat(el.style.opacity || 0) * 10;
-            fadeTimers[key] = setInterval(function () {
-                num++;
-                el.style.opacity = num / 10;
-                if (num >= 10) {
-                    clearInterval(fadeTimers[key]);
-                    delete fadeTimers[key];
-                }
-            }, stepMs);
+        var from = parseFloat(el.style.opacity);
+        if (isNaN(from)) from = 0;
+        if (from >= 1) {
+            el.style.opacity = '1';
+            return;
         }
+        var duration = (speed || 30) * 10 * (1 - from);
+        var start = nowMs();
+        function step(ts) {
+            var progress = duration > 0 ? Math.max(0, Math.min(1, (ts - start) / duration)) : 1;
+            el.style.opacity = String(from + (1 - from) * progress);
+            if (progress < 1) {
+                fadeTimers[key] = nextFrame(step);
+            } else {
+                el.style.opacity = '1';
+                delete fadeTimers[key];
+            }
+        }
+        fadeTimers[key] = nextFrame(step);
     }
 
     function fadeOut(element, speed, onDone) {
@@ -56,27 +80,30 @@
             return;
         }
         var key = el.id || element;
-        if (fadeTimers[key]) {
-            clearInterval(fadeTimers[key]);
-            delete fadeTimers[key];
+        stopFade(key);
+        var from = el.style.opacity === ''
+            ? parseFloat(global.getComputedStyle(el).opacity)
+            : parseFloat(el.style.opacity);
+        if (isNaN(from)) from = 1;
+        if (from <= 0) {
+            el.style.opacity = '0';
+            if (onDone) onDone();
+            return;
         }
-        if (el.style.opacity != 0) {
-            var stepMs = speed || 30;
-            var num = (el.style.opacity === '' ? 1 : parseFloat(el.style.opacity)) * 10;
-            fadeTimers[key] = setInterval(function () {
-                num--;
-                if (num <= 0) {
-                    el.style.opacity = 0;
-                    clearInterval(fadeTimers[key]);
-                    delete fadeTimers[key];
-                    if (onDone) onDone();
-                } else {
-                    el.style.opacity = num / 10;
-                }
-            }, stepMs);
-        } else if (onDone) {
-            onDone();
+        var duration = (speed || 30) * 10 * from;
+        var start = nowMs();
+        function step(ts) {
+            var progress = duration > 0 ? Math.max(0, Math.min(1, (ts - start) / duration)) : 1;
+            el.style.opacity = String(from * (1 - progress));
+            if (progress < 1) {
+                fadeTimers[key] = nextFrame(step);
+            } else {
+                el.style.opacity = '0';
+                delete fadeTimers[key];
+                if (onDone) onDone();
+            }
         }
+        fadeTimers[key] = nextFrame(step);
     }
 
     function isNavOpen() {
@@ -90,12 +117,15 @@
 
     function openNav() {
         var nav = byId('mySidenav');
-        var ground = byId('alertground');
+        var ground = ensureGround();
         navDrawerOpen = true;
         if (ground) {
             ground.style.zIndex = '114515';
-            ground.style.display = 'block';
-            fadeIn('alertground', 20);
+            if (ground.style.display !== 'block') {
+                ground.style.opacity = '0';
+                ground.style.display = 'block';
+            }
+            fadeIn(ground, 20);
         }
         if (nav) {
             nav.style.left = '0';
@@ -110,7 +140,7 @@
         }
         fadeOut('alertground', 10, function () {
             var ground = byId('alertground');
-            if (ground) ground.style.display = 'none';
+            if (ground && !navDrawerOpen) ground.style.display = 'none';
         });
     }
 
@@ -129,6 +159,9 @@
         if (!ground) {
             ground = global.document.createElement('div');
             ground.id = 'alertground';
+            ground.style.display = 'none';
+            ground.style.opacity = '0';
+            ground._gafBound = true;
             ground.addEventListener('click', backdropClick);
             global.document.body.appendChild(ground);
         }
@@ -138,7 +171,10 @@
     function raiseGround() {
         var ground = ensureGround();
         ground.style.zIndex = '114517';
-        ground.style.display = 'block';
+        if (ground.style.display !== 'block') {
+            ground.style.opacity = '0';
+            ground.style.display = 'block';
+        }
         fadeIn(ground, 20);
         return ground;
     }
@@ -151,8 +187,10 @@
             return;
         }
         fadeOut(ground, 15, function () {
-            ground.style.display = 'none';
-            ground.style.zIndex = '114515';
+            if (!isNavOpen() && !currentAlert) {
+                ground.style.display = 'none';
+                ground.style.zIndex = '114515';
+            }
         });
     }
 
@@ -319,7 +357,8 @@
 
     function bindBackdropAndJquery() {
         var ground = byId('alertground');
-        if (ground && !ground.getAttribute('onclick')) {
+        if (ground && !ground._gafBound && !ground.getAttribute('onclick')) {
+            ground._gafBound = true;
             ground.addEventListener('click', backdropClick);
         }
         global.document.addEventListener('keydown', function (ev) {
