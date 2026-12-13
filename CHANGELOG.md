@@ -51,6 +51,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Build
 
+- Add release CD workflow to build and attach min.js and min.css ([`6cc23dfd`](https://github.com/zzChumo/GAF/commit/6cc23dfd68cd42c598a17daeecb296e7fea5d7c0))
 - Add GitHub Actions workflow for static verification ([`4af9471a`](https://github.com/zzChumo/GAF/commit/4af9471a276a763ca17bcd6f3c2302dbf3693d09))
 
 ### Miscellaneous
