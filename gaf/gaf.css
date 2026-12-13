@@ -498,10 +498,17 @@ input.gaf {
 
 .sidenav .closebtn {
     position: absolute;
-    top: 0;
-    right: 15px;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
     font-size: 20px;
-    margin-left: 50px;
+    line-height: 1;
+    letter-spacing: 0;
     cursor: pointer;
 }
 
