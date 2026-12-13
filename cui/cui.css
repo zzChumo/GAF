@@ -119,6 +119,8 @@ a.zcantuse {
     overflow-y: scroll;
     overflow-x: hidden;
     box-sizing: border-box;
+    padding-top: 54px;
+    padding-bottom: 64px;
     -webkit-transition: all 0.5s ease-in-out;
     transition: all 0.5s ease-in-out;
     top: 0;
@@ -366,6 +368,8 @@ a.setting-a div {
         width: 67%;
         height: calc(100% - 126px);
         top: 62px;
+        padding-top: 0;
+        padding-bottom: 0;
         margin-left: 20px;
         border-radius: 20px;
         background: #fff;

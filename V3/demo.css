@@ -1,6 +1,10 @@
 /* Demo-only component styles kept out of the library core.
    Nothing here ships with gaf/gaf.css; V3/Demo.html links it for reference. */
 @layer gaf {
+body.bg {
+    padding-top: 54px;
+}
+
 body.bg > footer {
     padding-bottom: 64px;
 }

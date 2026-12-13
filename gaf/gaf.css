@@ -53,6 +53,11 @@ body.bg {
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
+/* Reserve room below the 54px fixed top bar so top page content is never covered. */
+:where(body.bg:has(> #topul, > ul.top):not(:has(> article))) {
+    padding-top: 54px;
+}
+
 :where(body.bg h1) {
     padding-left: 20px;
     padding-right: 20px;
