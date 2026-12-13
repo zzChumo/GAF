@@ -19,6 +19,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Refactoring
 
+- **gaf**: Move bottom bar from CUI into GAF with JS item visibility control ([`200f0150`](https://github.com/zzChumo/GAF/commit/200f015058ed793283c7051291ace5d92ee36197))
 - **cui**: Drive pane visibility from one data-tab attribute ([`b036fc86`](https://github.com/zzChumo/GAF/commit/b036fc86ee632b0a3990f475d0240d04615402bf))
 - **css**: Scope the base typography to body.bg with :where() ([`9509d97a`](https://github.com/zzChumo/GAF/commit/9509d97aae8f8ca2f7c88e4144c370c7ac1d7938))
 - **js**: Move Ripplet out of the core and stamp asset URLs from one place ([`3f826f36`](https://github.com/zzChumo/GAF/commit/3f826f36a1e91ee1350484dad4963ec3cce7ae34))
