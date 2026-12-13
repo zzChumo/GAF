@@ -306,6 +306,12 @@ ul.bottom [hidden] {
     display: none;
 }
 
+/* Reserve room below the page footer when a fixed bottom bar is present so
+   scrolling to the bottom does not leave the footer hidden behind the bar. */
+:where(body.bg:has(> ul.bottom):has(> footer)) {
+    padding-bottom: 72px;
+}
+
 .gaf-drop {
     position: static;
 }
@@ -709,6 +715,12 @@ div.sidenavimage {
 
     html.gaf-pinned-nav #topul {
         left: 250px;
+    }
+
+    html.gaf-pinned-nav ul.bottom {
+        left: 250px;
+        right: 0;
+        width: auto;
     }
 
     html.gaf-pinned-nav #topul a.menu {
