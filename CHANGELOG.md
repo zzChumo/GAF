@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Features
 
+- **gaf**: Auto-create a fresh backdrop layer whenever a gafalert appears ([`66f08d83`](https://github.com/zzChumo/GAF/commit/66f08d832288c4a6ab72521ba1344f04057bde4c))
 - **gaf**: Support unlimited JS-declared GAF.backdrop instances ([`84ad144d`](https://github.com/zzChumo/GAF/commit/84ad144dc64fd1b61add116ae8c526308b5c2b58))
 - **gaf**: Keep active green pill on bottom bar and default to first item ([`b8fdaab4`](https://github.com/zzChumo/GAF/commit/b8fdaab4ecd399c2806578044f81473fda63905e))
 - **gaf**: Add JS declarative bottomBar API and switch demos to it ([`1edf7b27`](https://github.com/zzChumo/GAF/commit/1edf7b275697d667e972c539f2ccf1044237e706))
