@@ -138,11 +138,13 @@ a.material-iconstop:hover {
     border-radius: var(--gaf-radius-pill);
 }
 
-/* ---- Top Bar (#topul) & Dropdowns ---------------------------------------- */
-#topul {
+/* ---- Top Bar (#topul / ul.top) & Dropdowns -------------------------------- */
+#topul,
+ul.top {
     list-style-type: none;
     margin: 0;
     padding: 0;
+    min-height: 54px;
     z-index: var(--gaf-z-bar);
     overflow: hidden;
     position: fixed;
@@ -158,71 +160,92 @@ a.material-iconstop:hover {
     letter-spacing: 0px;
 }
 
-#topul li {
+#topul li,
+li.top {
     display: flex;
     align-items: center;
     cursor: default;
 }
 
-#topul li a,
+:where(#topul li a, ul.top li a),
 .dropbtn {
     display: inline-flex;
     align-items: center;
     color: #333;
     text-align: center;
-    padding: 14px 15px;
+    padding: 15px;
     text-decoration: none;
     font-size: 19px;
     line-height: 1;
 }
 
-#topul li a:hover,
+:where(#topul li a:hover, ul.top li a:hover),
 .dropdown:hover,
 .dropbtn {
     background-color: #fff;
 }
 
-a.top {
-    display: inline-flex;
+a.top,
+#topul a.top,
+ul.top a.top {
+    display: flex;
     align-items: center;
     color: #333;
-    font-size: 19px;
+    font-size: 23px;
     text-align: center;
-    padding: 14px 15px;
+    padding: 15px;
     line-height: 1;
     text-decoration: none;
 }
 
 /* Centre the title's glyph band instead of its line box, so it lines up with icon
    glyphs without a hard-coded pixel offset. */
-a.top > span {
+a.top > span,
+#topul a.top > span,
+ul.top a.top > span {
     display: block;
     line-height: 1;
+    position: relative;
+    top: var(--gaf-topbar-title-shift, var(--cui-topbar-title-shift, 0px));
     text-box: trim-both cap alphabetic;
 }
 
 @supports not (text-box: trim-both cap alphabetic) {
-    a.top > span {
+    a.top > span,
+    #topul a.top > span,
+    ul.top a.top > span {
         position: relative;
-        top: -0.065em;
+        top: var(--gaf-topbar-title-shift, var(--cui-topbar-title-shift, -0.065em));
     }
 }
 
-a.menu {
+a.menu,
+#topul a.material-iconstop,
+#topul a.menu,
+ul.top a.material-iconstop,
+ul.top a.menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: var(--gaf-radius-pill);
-    padding-left: 20px;
-    padding-right: 20px;
+    margin: 0;
+    padding: 15px 20px;
+    font-size: 24px;
+    line-height: 1;
     cursor: pointer;
 }
 
 /* The hamburger is a Material Icons glyph, like every other bar icon: its ink is
    centred in the em box, which is what lets the title's trimmed cap band line up
    with it. A Unicode U+2630 would carry its own, different ink placement. */
-#topul a.menu {
+#topul a.menu,
+ul.top a.menu {
     font-family: 'Material Icons';
 }
 
-a.menu:hover {
+a.menu:hover,
+#topul a.menu:hover,
+ul.top a.menu:hover {
     color: #333;
     background-color: #eee;
 }
@@ -723,7 +746,8 @@ div.sidenavimage {
         display: none;
     }
 
-    html.gaf-pinned-nav #topul {
+    html.gaf-pinned-nav #topul,
+    html.gaf-pinned-nav ul.top {
         left: 250px;
     }
 
@@ -733,7 +757,8 @@ div.sidenavimage {
         width: auto;
     }
 
-    html.gaf-pinned-nav #topul a.menu {
+    html.gaf-pinned-nav #topul a.menu,
+    html.gaf-pinned-nav ul.top a.menu {
         display: none;
     }
 
@@ -779,17 +804,22 @@ div.sidenavimage {
         color: #44aadd;
     }
 
-    #topul {
+    #topul,
+    ul.top {
         background: #333;
     }
 
-    #topul li a,
-    a.top {
+    :where(#topul li a, ul.top li a),
+    a.top,
+    #topul a.top,
+    ul.top a.top {
         color: #eee;
     }
 
-    #topul li a:hover,
-    a.top:hover {
+    :where(#topul li a:hover, ul.top li a:hover),
+    a.top:hover,
+    #topul a.top:hover,
+    ul.top a.top:hover {
         color: #eee;
         background: #333;
     }
@@ -798,7 +828,13 @@ div.sidenavimage {
         color: #eee;
     }
 
-    #topul a.menu:hover {
+    #topul a.menu,
+    ul.top a.menu {
+        color: #eee;
+    }
+
+    #topul a.menu:hover,
+    ul.top a.menu:hover {
         background: #222;
         color: #eee;
     }

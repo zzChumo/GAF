@@ -18,40 +18,14 @@
    Version: 3.12-1.00_release | WTFPL v2
    ========================================================================== */
 
-/* ---- Top Navigation Bar ------------------------------------------------ */
-ul.top {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background-color: #fff;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    letter-spacing: 0px;
-    z-index: var(--gaf-z-bar);
-}
-
-li.top {
-    display: flex;
-    align-items: center;
-}
-
+/* ---- Top Navigation Bar Theme Overrides ---------------------------------- */
 li.top-more {
     display: none;
 }
 
 :where(ul.top li a),
 .dropbtn {
-    display: inline-block;
     color: #555;
-    text-align: center;
-    padding: 15px;
-    text-decoration: none;
-    font-size: 19px;
     cursor: default;
 }
 
@@ -66,65 +40,20 @@ li.bottom > a {
     color: var(--cui-ink);
 }
 
-a.top {
-    display: inline-block;
+a.top,
+ul.top a.top {
     color: var(--gaf-accent);
-    font-size: 23px;
-    text-align: center;
-    padding: 16px 15px;
-    text-decoration: none;
-}
-
-a.menu {
-    font-size: 22px;
-    border-radius: 50px;
-    margin-top: -1px;
-    padding-left: 20px;
-    padding-right: 20px;
-    cursor: pointer;
-}
-
-a.menu:hover {
-    background-color: #00000033;
-    color: #333;
 }
 
 ul.top a.material-iconstop,
 ul.top a.menu {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     color: #555;
-    margin: 0;
-    padding: 15px 20px;
-    font-size: 24px;
-    line-height: 1;
 }
 
-/* Optical centring without a magic number: trim the title's line box to its cap
-   height and baseline, so `align-items: center` centres the glyph band the browser
-   measured, not a guess. Engines without `text-box` fall back to a proportional
-   nudge (em-based, so it scales with the font size instead of the DPI).
-   `--cui-topbar-title-shift` stays as an escape hatch for other font stacks. */
-ul.top a.top {
-    display: flex;
-    align-items: center;
-    padding: 15px;
-    font-size: 23px;
-}
-
-ul.top a.top > span {
-    display: block;
-    line-height: 1;
-    position: relative;
-    top: var(--cui-topbar-title-shift, 0px);
-    text-box: trim-both cap alphabetic;
-}
-
-@supports not (text-box: trim-both cap alphabetic) {
-    ul.top a.top > span {
-        top: var(--cui-topbar-title-shift, -0.065em);
-    }
+a.menu:hover,
+ul.top a.menu:hover {
+    background-color: #00000033;
+    color: #333;
 }
 
 /* ---- CUI Theme Overrides for GAF Core Components ------------------------- */
@@ -337,7 +266,8 @@ a.setting-a div {
     }
 
     :where(ul.top li a),
-    a.top {
+    a.top,
+    ul.top a.top {
         color: var(--cui-text-dark);
     }
 
