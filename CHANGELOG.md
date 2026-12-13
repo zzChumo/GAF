@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Bug Fixes
 
+- **demo**: Remove ?v= query parameters from asset URLs ([`5e1d28fa`](https://github.com/zzChumo/GAF/commit/5e1d28fa87f16bb0289d5cc3a10262d628ee5d5f))
 - **gaf**: Eliminate backdrop flash when opening the sidenav ([`d69a5527`](https://github.com/zzChumo/GAF/commit/d69a55276ec93b783bd2464eac60bd292b2dbf98))
 - **gaf**: Align input label text with placeholder left edge ([`f227349c`](https://github.com/zzChumo/GAF/commit/f227349c238f62ddd9954d107a215e7aa590be9a))
 
