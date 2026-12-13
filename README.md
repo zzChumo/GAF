@@ -115,6 +115,15 @@ mask2.close();
 GAF.closeAllBackdrops(); // 关闭所有已打开的 JS 遮罩
 ```
 
+## 代码框组件（`.gaf-code`）
+
+内置等宽横向可滚动代码块样式，可独立使用或配合 `.chatinfo` 容器使用，内置注释（`.trip` / `.gaf-code-comment`）、关键字（`.nickname` / `.gaf-code-key`）与值（`.text` / `.gaf-code-val`）着色：
+
+```html
+<pre class="gaf-code"><span class="trip">// 初始化 GAF</span>
+<span class="nickname">GAF.init</span>(<span class="text">{ pinnedNav: true, stickyTopbar: '#topul' }</span>);</pre>
+```
+
 ## 顶栏标题与图标对齐
 
 标题与图标**不依赖单一已固定的像素偏移**对齐，由浏览器根据字体度量自行计算：

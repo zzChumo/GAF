@@ -473,7 +473,8 @@ a.floaticon {
     padding-left: 0px;
 }
 
-div.chatinfo {
+div.chatinfo,
+.gaf-code {
     border: #555 solid 2px;
     border-radius: 15px;
     background: #222;
@@ -481,20 +482,59 @@ div.chatinfo {
     font-size: small;
     font-family: "Roboto", sans-serif;
     letter-spacing: 0;
+    overflow-x: auto;
 }
 
-div.chatinfo .trip {
+.gaf-code,
+.gaf-code pre,
+div.chatinfo .gaf-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    line-height: 1.6;
+    white-space: pre;
+    color: #a6a28c;
+}
+
+pre.gaf-code {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+div.chatinfo .gaf-code,
+.gaf-code pre {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow-x: visible;
+}
+
+div.chatinfo .trip,
+.gaf-code .trip,
+.gaf-code .gaf-code-comment {
     color: #6e6b5e;
     display: inline-block;
 }
 
-div.chatinfo .nickname {
+div.chatinfo .nickname,
+.gaf-code .nickname,
+.gaf-code .gaf-code-key {
     color: #6684e1;
     display: inline-block;
 }
 
-div.chatinfo .text {
+div.chatinfo .text,
+.gaf-code .text,
+.gaf-code .gaf-code-val {
     color: #a6a28c;
+    display: inline;
+}
+
+div.chatinfo .gaf-code .trip,
+div.chatinfo .gaf-code .nickname,
+.gaf-code .trip,
+.gaf-code .nickname {
+    display: inline;
 }
 
 .gaf-field {
@@ -704,6 +744,7 @@ div.sidenavimage {
     }
 
     div.chatinfo,
+    .gaf-code,
     .side {
         margin-left: 30px;
         margin-right: 30px;
@@ -742,6 +783,7 @@ div.sidenavimage {
     }
 
     div.chatinfo,
+    .gaf-code,
     .side {
         margin-left: 100px;
         margin-right: 100px;
