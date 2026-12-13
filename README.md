@@ -30,13 +30,16 @@
 
 #### 顶栏（`#topul` / `ul.top`）与底栏（`ul.bottom`）
 
-GAF 核心内置固定顶栏与底栏样式，除保留原生 HTML 写法兼容外，均支持通过 JS 声明，底栏还可在任意屏幕模式下隐藏或恢复指定图标选项：
+GAF 核心内置固定顶栏与底栏样式，除保留原生 HTML 写法兼容外，均支持通过 JS 声明（顶栏侧边栏按钮为可选声明项，未声明时仅显示标题）；底栏还可在任意屏幕模式下隐藏或恢复指定图标选项：
 
 ```js
 GAF.topBar({
     id: 'topul', // 可选
     title: 'Demo',
-    actions: [{ id: 'about-btn', icon: 'more_vert', liClassName: 'top-more', onClick: showAbout }]
+    actions: [
+        { type: 'menu' }, // 可选：声明侧边栏按钮，可与其它顶栏按钮一同配置
+        { id: 'about-btn', icon: 'more_vert', liClassName: 'top-more', onClick: showAbout }
+    ]
 });
 
 GAF.bottomBar([

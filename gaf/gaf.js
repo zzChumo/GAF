@@ -760,8 +760,10 @@
         return optionsOrTitle || {};
     }
 
-    function makeTopItem(doc, spec) {
-        var item = typeof spec === 'string' ? { type: 'title', text: spec } : (spec || {});
+    function makeTopItem(doc, spec, asAction) {
+        var item = typeof spec === 'string'
+            ? (asAction ? (spec === 'menu' ? { type: 'menu' } : { icon: spec }) : { type: 'title', text: spec })
+            : (spec || {});
         var li = doc.createElement('li');
         li.className = item.liClassName ? ('top ' + item.liClassName) : 'top';
 
@@ -822,31 +824,29 @@
 
         var itemSpecs = [];
         if (Array.isArray(spec.items)) {
-            itemSpecs = spec.items;
-        } else {
-            if (spec.menu !== false) {
-                var menuSpec = (spec.menu && typeof spec.menu === 'object') ? spec.menu : {};
-                var mergedMenu = { type: 'menu' };
-                for (var mk in menuSpec) {
-                    if (Object.prototype.hasOwnProperty.call(menuSpec, mk)) mergedMenu[mk] = menuSpec[mk];
-                }
-                itemSpecs.push(mergedMenu);
+            for (var k = 0; k < spec.items.length; k++) {
+                itemSpecs.push({ spec: spec.items[k], asAction: false });
             }
+        } else {
             var actions = Array.isArray(spec.actions) ? spec.actions : [];
             for (var a = 0; a < actions.length; a++) {
-                if (!actions[a].afterTitle) itemSpecs.push(actions[a]);
+                if (!actions[a] || !actions[a].afterTitle) {
+                    itemSpecs.push({ spec: actions[a], asAction: true });
+                }
             }
             if (spec.title !== undefined && spec.title !== null) {
-                itemSpecs.push({ type: 'title', text: spec.title });
+                itemSpecs.push({ spec: { type: 'title', text: spec.title }, asAction: false });
             }
             for (var b = 0; b < actions.length; b++) {
-                if (actions[b].afterTitle) itemSpecs.push(actions[b]);
+                if (actions[b] && actions[b].afterTitle) {
+                    itemSpecs.push({ spec: actions[b], asAction: true });
+                }
             }
         }
 
         var builtLinks = [];
         for (var i = 0; i < itemSpecs.length; i++) {
-            var built = makeTopItem(doc, itemSpecs[i]);
+            var built = makeTopItem(doc, itemSpecs[i].spec, itemSpecs[i].asAction);
             ul.appendChild(built.li);
             builtLinks.push(built.link);
         }
