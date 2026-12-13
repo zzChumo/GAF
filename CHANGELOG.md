@@ -31,6 +31,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Refactoring
 
+- **gaf**: Make topBar sidenav menu button an explicit action item ([`06549957`](https://github.com/zzChumo/GAF/commit/065499577e59fea50760d5252ccc28bcb49252d7))
 - **gaf**: Unify top bar layout and 54px height from CUI into GAF ([`e06db8da`](https://github.com/zzChumo/GAF/commit/e06db8daed76186a85a7bd5629082ecde7aefe9b))
 - **gaf**: Move bottom bar from CUI into GAF with JS item visibility control ([`200f0150`](https://github.com/zzChumo/GAF/commit/200f015058ed793283c7051291ace5d92ee36197))
 - **cui**: Drive pane visibility from one data-tab attribute ([`b036fc86`](https://github.com/zzChumo/GAF/commit/b036fc86ee632b0a3990f475d0240d04615402bf))
