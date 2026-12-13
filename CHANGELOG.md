@@ -49,6 +49,10 @@ on top of GS App Frame 3.12, alpha stage.
 
 - Improved readability ([`bb709b22`](https://github.com/zzChumo/GAF/commit/bb709b22100de9682346c76fde907288120a1af5))
 
+### Build
+
+- Add GitHub Actions workflow for static verification ([`4af9471a`](https://github.com/zzChumo/GAF/commit/4af9471a276a763ca17bcd6f3c2302dbf3693d09))
+
 ### Miscellaneous
 
 - **scripts**: Add a verification script for the static tree ([`4f014e26`](https://github.com/zzChumo/GAF/commit/4f014e267b664a397607de7c8f5be475832d666b))
