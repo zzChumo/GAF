@@ -9,6 +9,10 @@ on top of GS App Frame 3.12, alpha stage.
 
 ## [Unreleased]
 
+### Features
+
+- **gaf**: Add standardized .gaf-code code block component ([`388c10df`](https://github.com/zzChumo/GAF/commit/388c10dfe4b097b642fd45de004f73b87e9d9df6))
+
 ### Bug Fixes
 
 - **gaf**: Make pill buttons inline-block with margin to prevent overlap ([`32c4e1ce`](https://github.com/zzChumo/GAF/commit/32c4e1ce6cd54834e329b80b476d985609b41f40))
