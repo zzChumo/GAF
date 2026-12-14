@@ -8,10 +8,10 @@
 
 | 目录 | 说明 |
 |---|---|
-| `gaf/` | GAF V3.13 核心组件库（`gaf.css`、`gaf.js`、`fonts/`） |
+| `gaf/` | GAF V3.14 核心组件库（`gaf.css`、`gaf.js`、`fonts/`） |
 | `cui/` | ChatUI 衍生组件层（`cui.css`、`cui.js`，依赖 `gaf/`） |
 | `V3/` | GAF V3 演示页（`Demo.html`） |
-| `CUI-V3/` | ChatUI 演示页（`index.html`，版本 `3.13-1.00_release`） |
+| `CUI-V3/` | ChatUI 演示页（`index.html`，版本 `3.14-1.00_release`） |
 
 ## 使用方式
 
