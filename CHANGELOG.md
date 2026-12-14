@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Features
 
+- **gaf**: Add JS-declared GAF.input / GAF.gafInput field API ([`bdee994c`](https://github.com/zzChumo/GAF/commit/bdee994cdaa385e2580a608e6aef6ab7d4ee094e))
 - **gaf**: Enhance JS-declared GAF.codeBlock lifecycle and init support ([`a0aa8919`](https://github.com/zzChumo/GAF/commit/a0aa8919b9825c3fb787b064d9da9fb09d107ca5))
 
 ## [3.14-1.00] - 2026-12-14
