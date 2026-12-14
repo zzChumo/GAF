@@ -7,6 +7,32 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
 Versions follow `<GAF version>-<CUI version>_<stage>`: `3.12-1.00_Alpha` is ChatUI 1.00
 on top of GS App Frame 3.12, alpha stage.
 
+## [3.15-1.01] - 2026-12-14
+
+### Features
+
+- **gaf**: Add JS-declared GAF.input / GAF.gafInput field API ([`bdee994c`](https://github.com/zzChumo/GAF/commit/bdee994cdaa385e2580a608e6aef6ab7d4ee094e))
+- **gaf**: Enhance JS-declared GAF.codeBlock lifecycle and init support ([`a0aa8919`](https://github.com/zzChumo/GAF/commit/a0aa8919b9825c3fb787b064d9da9fb09d107ca5))
+
+### Refactoring
+
+- **gaf,cui**: Deduplicate DOM helpers, move CUI demo handlers out of core, and improve readability ([`b9b89600`](https://github.com/zzChumo/GAF/commit/b9b89600ee564de1fc3f7166f5a8d41d0d8474d7))
+
+### Miscellaneous
+
+- **release**: Bump GAF version to 3.15-1.01 ([`46c52a56`](https://github.com/zzChumo/GAF/commit/46c52a56ffc602ad6b0c205300d0847cc79f1f61))
+
+## [3.14-1.00] - 2026-12-14
+
+### Features
+
+- **gaf**: Expose global gaf alias for gaf.version ([`b14d1035`](https://github.com/zzChumo/GAF/commit/b14d1035390de48e515bb58ca7e22f4935c28a31))
+- **gaf**: Add auto syntax highlighting and XSS-safe escaping for gaf-code-classic=false ([`e903bcc1`](https://github.com/zzChumo/GAF/commit/e903bcc1e792fee19189ab4b52aa272338ef3f84))
+
+### Miscellaneous
+
+- **release**: Bump GAF version to 3.14 for 3.14-1.00 ([`4bc217ae`](https://github.com/zzChumo/GAF/commit/4bc217ae795903f2c058be69f7147fc234d29226))
+
 ## [3.13-1.00] - 2026-12-14
 
 ### Features

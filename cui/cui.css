@@ -15,7 +15,7 @@
 
 /* ==========================================================================
    GS App Frame — ChatUI (CUI) Component Layer (depends on gaf/gaf.css)
-   Version: 3.13-1.00_release | WTFPL v2
+   Version: 3.15-1.01_release | WTFPL v2
    ========================================================================== */
 
 /* ---- Top Navigation Bar Theme Overrides ---------------------------------- */
@@ -177,6 +177,7 @@ html.cui-tabbed:not(.cui-wide-active)[data-tab="message"] #add-icon {
     }
 }
 
+/* ---- Scrollbars & Settings Items ----------------------------------------- */
 #people::-webkit-scrollbar-track,
 #settings::-webkit-scrollbar-track,
 #message::-webkit-scrollbar-track {
@@ -354,7 +355,7 @@ a.setting-a div {
     }
 }
 
-/* ---- Opt-in Wide Screen Layout (requires CUI.init({ wideMode: true })) --- */
+/* ---- Opt-in Wide Screen Layout (CUI.init({ wideMode: true })) ------------ */
 @media screen and (min-width:680px) {
     html.cui-wide body.bg {
         background: var(--gaf-surface);

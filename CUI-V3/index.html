@@ -71,7 +71,7 @@
             </div>
             <a onpointerdown="ripplet(arguments[0])" class="setting-a">
                 <div>GAF-CUI版本</div>
-                3.13-1.00_release
+                3.15-1.01_release
             </a>
             <a onpointerdown="ripplet(arguments[0])" class="setting-a">
                 <div>开发者</div>
@@ -79,6 +79,10 @@
             </a>
         </article>
         <script>
+            function message() { CUI.showTab('message'); }
+            function people() { CUI.showTab('people'); }
+            function settings() { CUI.showTab('settings'); }
+
             function showAbout() {
                 GAF.alert({
                     title: '关于',

@@ -1,15 +1,17 @@
 /* ==========================================================================
    GS App Frame — ChatUI (CUI) Script Layer (depends on gaf/gaf.js)
-   Version: 3.13-1.00_release | WTFPL v2
+   Version: 3.15-1.01_release | WTFPL v2
    ========================================================================== */
 (function (global) {
     'use strict';
 
-    var VERSION = '3.13-1.00_release';
+    var VERSION = '3.15-1.01_release';
     var DEFAULT_BREAKPOINT = 680;
     var state = {
         wideMode: false,
         wideBreakpoint: DEFAULT_BREAKPOINT,
+        primaryTab: 'message',
+        secondaryTab: 'people',
         activeTab: 'message'
     };
 
@@ -17,14 +19,7 @@
         global.history.scrollRestoration = 'manual';
     }
 
-    function byId(id) {
-        return global.document.getElementById(id);
-    }
-
-    function isDarkScheme() {
-        return global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-
+    /* ---- Responsive Wide / Narrow Mode ----------------------------------- */
     function isWideActive() {
         return state.wideMode && global.innerWidth >= state.wideBreakpoint;
     }
@@ -33,12 +28,12 @@
         var root = global.document.documentElement;
         root.classList.toggle('cui-wide', state.wideMode);
         root.classList.toggle('cui-wide-active', isWideActive());
-        /* The wide layout always shows the message card, so its tab is the contacts
-           list; the narrow layout has no persistent right pane to fall back to. */
-        if (isWideActive() && state.activeTab === 'message') {
-            applyTab('people');
-        } else if (!isWideActive() && state.activeTab === 'people') {
-            applyTab('message');
+        /* The wide layout keeps the primary pane visible, so its active tab maps
+           to the secondary pane; narrow mode falls back to the primary pane. */
+        if (isWideActive() && state.activeTab === state.primaryTab) {
+            applyTab(state.secondaryTab);
+        } else if (!isWideActive() && state.activeTab === state.secondaryTab) {
+            applyTab(state.primaryTab);
         } else {
             applyTab(state.activeTab);
         }
@@ -53,8 +48,9 @@
         return state.wideMode;
     }
 
-    /* The single piece of state the stylesheet reads: <html data-tab="...">.
-       Visibility, the chip highlight and the floating button all follow from it. */
+    /* ---- Tab Navigation (driven by <html data-tab="...">) -----------------
+       Visibility, active bottom chip, and composer button position follow
+       this single state attribute in cui/cui.css. */
     function applyTab(tab) {
         state.activeTab = tab;
         global.document.documentElement.setAttribute('data-tab', tab);
@@ -72,9 +68,8 @@
         applyTab(tab);
     }
 
-    function pageFadeOut() {
-        /* Kept for compatibility: the stylesheet hides the panes now. */
-    }
+    /* Legacy no-ops preserved for v2/v3 HTML compatibility. */
+    function pageFadeOut() {}
 
     function fo(id1, id2, time) {
         if (typeof global.fadeOut === 'function') {
@@ -83,25 +78,21 @@
         }
     }
 
-    function message() {
-        showTab('message');
-    }
-
-    function people() {
-        showTab('people');
-    }
-
-    function settings() {
-        showTab('settings');
-    }
-
+    /* ---- Lifecycle & Diagnostics ----------------------------------------- */
     function init(options) {
         options = options || {};
         if (typeof options.wideBreakpoint === 'number' && options.wideBreakpoint > 0) {
             state.wideBreakpoint = options.wideBreakpoint;
         }
+        if (typeof options.primaryTab === 'string' && options.primaryTab) {
+            state.primaryTab = options.primaryTab;
+            if (!options.tab) state.activeTab = options.primaryTab;
+        }
+        if (typeof options.secondaryTab === 'string' && options.secondaryTab) {
+            state.secondaryTab = options.secondaryTab;
+        }
         setWideMode(options.wideMode === true);
-        if (options.tab === 'message' || options.tab === 'people' || options.tab === 'settings') {
+        if (typeof options.tab === 'string' && options.tab) {
             applyTab(options.tab);
         }
         return CUI;
@@ -162,9 +153,6 @@
         isWideActive: isWideActive,
         showTab: showTab,
         activeTab: function () { return state.activeTab; },
-        message: message,
-        people: people,
-        settings: settings,
         pageFadeOut: pageFadeOut,
         measureTopBar: measureTopBar,
         setTitleShift: setTitleShift,
@@ -172,9 +160,6 @@
     };
 
     global.CUI = CUI;
-    global.message = message;
-    global.people = people;
-    global.settings = settings;
     global.pageFadeOut = pageFadeOut;
     global.fo = fo;
 })(window);

@@ -8,10 +8,10 @@
 
 | 目录 | 说明 |
 |---|---|
-| `gaf/` | GAF V3.13 核心组件库（`gaf.css`、`gaf.js`、`fonts/`） |
+| `gaf/` | GAF V3.15 核心组件库（`gaf.css`、`gaf.js`、`fonts/`） |
 | `cui/` | ChatUI 衍生组件层（`cui.css`、`cui.js`，依赖 `gaf/`） |
 | `V3/` | GAF V3 演示页（`Demo.html`） |
-| `CUI-V3/` | ChatUI 演示页（`index.html`，版本 `3.13-1.00_release`） |
+| `CUI-V3/` | ChatUI 演示页（`index.html`，版本 `3.15-1.01_release`） |
 
 ## 使用方式
 
@@ -128,11 +128,57 @@ GAF.closeAllBackdrops(); // 关闭所有已打开的 JS 遮罩
 
 ## 代码框组件（`.gaf-code`）
 
-内置等宽横向可滚动代码块样式，可独立使用或配合 `.chatinfo` 容器使用，内置注释（`.trip` / `.gaf-code-comment`）、关键字（`.nickname` / `.gaf-code-key`）与值（`.text` / `.gaf-code-val`）着色：
+内置等宽横向可滚动代码块样式，可独立使用或配合 `.chatinfo` 容器使用，并支持两种工作模式：
+
+1. **自动语法高亮与防注入转义（`gaf-code-classic="false"`）**：
+   仅当元素声明 `gaf-code-classic="false"` 时启用，自动识别 HTML / CSS / JavaScript（亦可用 `data-lang="html|css|js|plain"` 显式指定），并通过纯 `Text` 节点安全构建着色片段，避免 HTML 注入与符号转义漏洞：
+
+```html
+<pre class="gaf-code" gaf-code-classic="false">
+// 初始化 GAF
+GAF.init({ pinnedNav: true, stickyTopbar: '#topul' });
+</pre>
+```
+
+亦可通过 JS 声明或动态更新（亦支持在 `GAF.init({ codeBlocks: [...] })` 中声明，以及 `target` / `replace`、`lines`、`wrap`、`ripple`、`classic`、`tokens` 等配置）：
+
+```js
+var blk = GAF.codeBlock({
+    container: '#docs', // 省略则挂载到 body；支持在 <head> 中延迟挂载
+    wrap: true,         // 可选：外层包一层 .chatinfo 容器
+    ripple: true,       // 可选：点击水波纹反馈
+    lang: 'html',       // 可选：html | css | js | plain（默认自动识别）
+    lines: [
+        '<!-- GAF 核心 -->',
+        '<script src="https://zzcm.fun/gaf.min.js"></script>'
+    ]
+});
+blk.setCode('GAF.init({ pinnedNav: true });', 'js');
+GAF.highlightCode(); // 或手动触发扫描所有 [gaf-code-classic="false"]
+```
+
+2. **经典兼容模式（默认，未声明 `gaf-code-classic="false"`）**：
+   完全沿用 `<= 3.13` 版本的手动 `<span>` 着色（`.trip` / `.nickname` / `.text` 或 `.gaf-code-*`），不会改动现有内容：
 
 ```html
 <pre class="gaf-code"><span class="trip">// 初始化 GAF</span>
 <span class="nickname">GAF.init</span>(<span class="text">{ pinnedNav: true, stickyTopbar: '#topul' }</span>);</pre>
+```
+
+## 输入框组件（`GAF.input` / `GAF.gafInput`）
+
+除沿用原生 `.gaf-field` + `.gafinput` + `input.gaf` HTML 标记外，支持通过 JS 声明创建并控制浮动标签输入框（支持 `GAF.init({ inputs: [...] })` 与 `<head>` 延迟挂载）：
+
+```js
+var field = GAF.gafInput({
+    container: '#form',
+    id: 'demo-input',
+    label: 'Textarea',
+    placeholder: 'Type something...',
+    onEnter: function (value) { /* 按下回车时触发 */ }
+});
+field.getValue();
+field.setValue('Hello');
 ```
 
 ## 顶栏标题与图标对齐

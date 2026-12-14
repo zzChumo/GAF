@@ -1,21 +1,25 @@
 /* ==========================================================================
-   GS App Frame (GAF) V3.13 — Core Script
+   GS App Frame (GAF) V3.15 — Core Script
    WTFPL v2
    ========================================================================== */
 (function (global) {
     'use strict';
 
-    var VERSION = '3.13';
+    var VERSION = '3.15';
     var fadeTimers = {};
     var navDrawerOpen = false;
     var currentAlert = null;
     var alertSeq = 0;
     var backdropSeq = 0;
+    var inputSeq = 0;
     var openBackdrops = [];
     var pendingBackdrops = [];
     var activeAlertEntries = [];
     var navBackdrop = null;
     var alertObserverBound = false;
+    var codeObserverBound = false;
+    var codeObserver = null;
+    var renderedCodeSpans = typeof WeakSet === 'function' ? new WeakSet() : null;
     var normalTitle = global.document ? global.document.title : '';
     var config = {
         pinnedNav: false,
@@ -28,17 +32,92 @@
     var pendingTopBars = [];
     var pendingBottomBars = [];
     var pendingSideNavs = [];
+    var pendingCodeBlocks = [];
+    var pendingInputs = [];
     var pendingBottomHidden = [];
     var pendingBottomActive = null;
     var pendingSideActive = null;
     var activeNavId = 'mySidenav';
 
+    /* ---- Shared DOM & Collection Helpers --------------------------------- */
     function byId(id) {
         return global.document.getElementById(id);
     }
 
     function isDarkScheme() {
         return global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function resolveContainer(container, fallback) {
+        var doc = global.document;
+        if (!doc) return null;
+        if (typeof container === 'string') return doc.querySelector(container);
+        return container || fallback || doc.body;
+    }
+
+    function bindRipple(el) {
+        el.addEventListener('pointerdown', function (ev) {
+            if (typeof global.ripplet === 'function') global.ripplet(ev);
+        });
+    }
+
+    function applyLinkAttrs(link, item) {
+        if (item.id) link.id = item.id;
+        if (item.href) {
+            link.setAttribute('href', item.href);
+        } else {
+            link.setAttribute('role', 'button');
+        }
+        if (item.title) link.title = item.title;
+        if (item.ariaLabel) link.setAttribute('aria-label', item.ariaLabel);
+    }
+
+    function clearActiveMarker(items, activeClass) {
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.remove(activeClass);
+            items[i].removeAttribute('aria-current');
+        }
+    }
+
+    function resolveTargetElements(target, scopeEl, indexSelector) {
+        var doc = global.document;
+        if (!doc || target === null || target === undefined) return [];
+        if (target.nodeType === 1) return [target];
+        if (typeof target === 'number') {
+            var indexed = typeof indexSelector === 'function'
+                ? indexSelector()
+                : doc.querySelectorAll(indexSelector);
+            return indexed[target] ? [indexed[target]] : [];
+        }
+        if (typeof target === 'string') {
+            var byIdEl = byId(target);
+            if (byIdEl) return [byIdEl];
+            if (scopeEl) {
+                try {
+                    var scoped = scopeEl.querySelectorAll(target);
+                    if (scoped.length) return Array.prototype.slice.call(scoped);
+                } catch (e) {}
+            }
+            try {
+                return Array.prototype.slice.call(doc.querySelectorAll(target));
+            } catch (e) {
+                return [];
+            }
+        }
+        if (typeof target.length === 'number') {
+            var out = [];
+            for (var i = 0; i < target.length; i++) {
+                out = out.concat(resolveTargetElements(target[i], scopeEl, indexSelector));
+            }
+            return out;
+        }
+        return [];
+    }
+
+    function flushQueue(queue, handler) {
+        while (queue.length) {
+            handler(queue.shift());
+        }
     }
 
     var nextFrame = global.requestAnimationFrame
@@ -120,6 +199,7 @@
         fadeTimers[key] = nextFrame(step);
     }
 
+    /* ---- Side Navigation Drawer (#mySidenav / .sidenav) ------------------ */
     function getSideNavEl(id) {
         var doc = global.document;
         if (!doc) return null;
@@ -229,12 +309,6 @@
             ? options.fadeOutSpeed
             : (typeof options.speed === 'number' ? options.speed : 15);
 
-        function resolveContainer() {
-            var c = options.container;
-            if (typeof c === 'string') return doc.querySelector(c);
-            return c || doc.body;
-        }
-
         function removeFromOpenList() {
             var idx = openBackdrops.indexOf(ctrl);
             if (idx !== -1) openBackdrops.splice(idx, 1);
@@ -242,7 +316,7 @@
 
         function mount() {
             if (destroyed) return false;
-            var parent = resolveContainer();
+            var parent = resolveContainer(options.container, doc.body);
             if (!parent) return false;
             if (!el.parentNode) {
                 parent.appendChild(el);
@@ -366,17 +440,6 @@
     }
 
     backdrop.closeAll = closeAllBackdrops;
-
-    function flushPendingBackdrops() {
-        while (pendingBackdrops.length) {
-            var entry = pendingBackdrops.shift();
-            if (entry.show) {
-                entry.ctrl.open();
-            } else {
-                entry.mount();
-            }
-        }
-    }
 
     /* ---- Backdrop & dialogs -------------------------------------------------
      * Dialogs are built from JavaScript, so pages never carry alert markup:
@@ -517,9 +580,7 @@
         var link = global.document.createElement('a');
         link.textContent = label || '关闭';
         link.setAttribute('role', 'button');
-        link.addEventListener('pointerdown', function (ev) {
-            if (typeof global.ripplet === 'function') global.ripplet(ev);
-        });
+        bindRipple(link);
         link.addEventListener('click', function (ev) {
             ev.preventDefault();
             ev.stopPropagation();
@@ -630,7 +691,7 @@
         alertClose(id);
     }
 
-    function backdropClick() {
+    function closeTopmostAlert() {
         if (activeAlertEntries.length) {
             var topAlert = activeAlertEntries[activeAlertEntries.length - 1];
             if (typeof topAlert.closeFn === 'function') {
@@ -641,12 +702,17 @@
                     topAlert.el.style.display = 'none';
                 });
             }
-            return;
+            return true;
         }
         if (currentAlert) {
             currentAlert.close();
-            return;
+            return true;
         }
+        return false;
+    }
+
+    function backdropClick() {
+        if (closeTopmostAlert()) return;
         var alerts = global.document.querySelectorAll('.gafalert');
         for (var i = 0; i < alerts.length; i++) {
             if (global.getComputedStyle(alerts[i]).display !== 'none') {
@@ -659,6 +725,7 @@
         }
     }
 
+    /* ---- Global Lifecycle (Visibility, Sticky Topbar, Esc, Init) --------- */
     function bindVisibility() {
         if (visibilityBound || !config.visibilityTitle) return;
         visibilityBound = true;
@@ -699,22 +766,7 @@
         }
         global.document.addEventListener('keydown', function (ev) {
             if (ev.key !== 'Escape' && ev.keyCode !== 27) return;
-            if (activeAlertEntries.length) {
-                var topAlert = activeAlertEntries[activeAlertEntries.length - 1];
-                if (typeof topAlert.closeFn === 'function') {
-                    topAlert.closeFn();
-                } else {
-                    detachAlertBackdrop(topAlert.el);
-                    fadeOut(topAlert.el, 15, function () {
-                        topAlert.el.style.display = 'none';
-                    });
-                }
-                return;
-            }
-            if (currentAlert) {
-                currentAlert.close();
-                return;
-            }
+            if (closeTopmostAlert()) return;
             for (var i = openBackdrops.length - 1; i >= 0; i--) {
                 if (openBackdrops[i].closeOnEsc) {
                     openBackdrops[i].close();
@@ -768,9 +820,27 @@
                 backdrop(options.backdrops[i]);
             }
         }
+        if (options.codeBlock) {
+            codeBlock(options.codeBlock);
+        }
+        if (options.codeBlocks && options.codeBlocks.length) {
+            for (var j = 0; j < options.codeBlocks.length; j++) {
+                codeBlock(options.codeBlocks[j]);
+            }
+        }
+        if (options.input || options.gafInput) {
+            gafInput(options.input || options.gafInput);
+        }
+        var inputList = options.inputs || options.gafInputs;
+        if (inputList && inputList.length) {
+            for (var k = 0; k < inputList.length; k++) {
+                gafInput(inputList[k]);
+            }
+        }
         return GAF;
     }
 
+    /* ---- Top Navigation Bar (GAF.topBar) --------------------------------- */
     function normalizeTopBarSpec(optionsOrTitle) {
         if (typeof optionsOrTitle === 'string') {
             return { title: optionsOrTitle };
@@ -804,19 +874,11 @@
         var classes = ['menu', 'material-iconstop'];
         if (item.className) classes = [item.className];
         link.className = classes.join(' ');
-        if (item.href) {
-            link.setAttribute('href', item.href);
-        } else {
-            link.setAttribute('role', 'button');
-        }
-        if (item.title) link.title = item.title;
-        if (item.ariaLabel) link.setAttribute('aria-label', item.ariaLabel);
+        applyLinkAttrs(link, item);
         link.textContent = item.icon || (isMenu ? 'menu' : (item.text || item.label || ''));
 
         if (item.ripple !== false) {
-            link.addEventListener('pointerdown', function (ev) {
-                if (typeof global.ripplet === 'function') global.ripplet(ev);
-            });
+            bindRipple(link);
         }
         var handler = item.onClick || item.click || item.onclick || (isMenu ? openNav : null);
         if (typeof handler === 'function') {
@@ -831,10 +893,7 @@
 
     function mountTopBar(spec, controller) {
         var doc = global.document;
-        if (!doc) return;
-        var container = spec.container;
-        if (typeof container === 'string') container = doc.querySelector(container);
-        if (!container) container = doc.body;
+        var container = resolveContainer(spec.container, doc && doc.body);
         if (!container) return;
 
         var existing = spec.replace !== false ? container.querySelector('#topul, ul.top') : null;
@@ -917,13 +976,7 @@
         return controller;
     }
 
-    function flushPendingTopBars() {
-        while (pendingTopBars.length) {
-            var entry = pendingTopBars.shift();
-            mountTopBar(entry.spec, entry.controller);
-        }
-    }
-
+    /* ---- Bottom Navigation Bar (GAF.bottomBar) --------------------------- */
     function normalizeBottomBarSpec(optionsOrItems) {
         if (Array.isArray(optionsOrItems)) {
             return { items: optionsOrItems };
@@ -937,20 +990,11 @@
         var classes = ['material-iconstop'];
         if (item.className) classes.push(item.className);
         link.className = classes.join(' ');
-        if (item.id) link.id = item.id;
-        if (item.href) {
-            link.setAttribute('href', item.href);
-        } else {
-            link.setAttribute('role', 'button');
-        }
-        if (item.title) link.title = item.title;
-        if (item.ariaLabel) link.setAttribute('aria-label', item.ariaLabel);
+        applyLinkAttrs(link, item);
         link.textContent = item.icon || item.text || item.label || '';
 
         if (item.ripple !== false) {
-            link.addEventListener('pointerdown', function (ev) {
-                if (typeof global.ripplet === 'function') global.ripplet(ev);
-            });
+            bindRipple(link);
         }
         var handler = item.onClick || item.click || item.onclick;
         link.addEventListener('click', function (ev) {
@@ -995,12 +1039,7 @@
 
     function activateBottomElement(el) {
         if (!el) return;
-        var bar = findBarForItem(el);
-        var items = getBarItems(bar);
-        for (var i = 0; i < items.length; i++) {
-            items[i].classList.remove('gaf-bottom-active');
-            items[i].removeAttribute('aria-current');
-        }
+        clearActiveMarker(getBarItems(findBarForItem(el)), 'gaf-bottom-active');
         el.classList.add('gaf-bottom-active');
         el.setAttribute('aria-current', 'page');
     }
@@ -1009,12 +1048,7 @@
         if (target === false || target === null) {
             pendingBottomActive = target;
             var doc = global.document;
-            var bar = doc && doc.querySelector('ul.bottom');
-            var items = getBarItems(bar);
-            for (var i = 0; i < items.length; i++) {
-                items[i].classList.remove('gaf-bottom-active');
-                items[i].removeAttribute('aria-current');
-            }
+            clearActiveMarker(getBarItems(doc && doc.querySelector('ul.bottom')), 'gaf-bottom-active');
             return GAF;
         }
         var found = resolveBottomItems(target);
@@ -1031,10 +1065,7 @@
 
     function mountBottomBar(spec, controller) {
         var doc = global.document;
-        if (!doc) return;
-        var container = spec.container;
-        if (typeof container === 'string') container = doc.querySelector(container);
-        if (!container) container = doc.body;
+        var container = resolveContainer(spec.container, doc && doc.body);
         if (!container) return;
 
         var existing = spec.replace !== false ? container.querySelector('ul.bottom') : null;
@@ -1066,7 +1097,7 @@
         if (spec.hidden) {
             setBottomItemHidden(spec.hidden, true);
         }
-        flushPendingBottomHidden();
+        flushBottomHidden();
 
         if (declaredActive) {
             activateBottomElement(declaredActive);
@@ -1125,13 +1156,6 @@
         return controller;
     }
 
-    function flushPendingBottomBars() {
-        while (pendingBottomBars.length) {
-            var entry = pendingBottomBars.shift();
-            mountBottomBar(entry.spec, entry.controller);
-        }
-    }
-
     function normalizeSideNavSpec(optionsOrItems) {
         if (Array.isArray(optionsOrItems)) {
             return { items: optionsOrItems };
@@ -1185,19 +1209,12 @@
         }
 
         var link = doc.createElement('a');
-        if (item.id) link.id = item.id;
         if (item.className) link.className = item.className;
         if (item.active) {
             link.classList.add('gaf-side-active');
             link.setAttribute('aria-current', 'page');
         }
-        if (item.href) {
-            link.setAttribute('href', item.href);
-        } else {
-            link.setAttribute('role', 'button');
-        }
-        if (item.title) link.title = item.title;
-        if (item.ariaLabel) link.setAttribute('aria-label', item.ariaLabel);
+        applyLinkAttrs(link, item);
 
         var label = item.text !== undefined ? item.text : (item.label || '');
         if (item.icon) {
@@ -1213,9 +1230,7 @@
         }
 
         if (item.ripple !== false) {
-            link.addEventListener('pointerdown', function (ev) {
-                if (typeof global.ripplet === 'function') global.ripplet(ev);
-            });
+            bindRipple(link);
         }
         var handler = item.onClick || item.click || item.onclick;
         var shouldClose = item.closeOnClick !== undefined ? Boolean(item.closeOnClick) : defaultCloseOnClick;
@@ -1240,47 +1255,16 @@
     }
 
     function resolveSideNavItems(target) {
-        var doc = global.document;
-        if (!doc || target === null || target === undefined) return [];
-        if (target.nodeType === 1) return [target];
         var nav = getSideNavEl();
-        if (typeof target === 'number') {
-            var items = getSideNavItems(nav);
-            return items[target] ? [items[target]] : [];
-        }
-        if (typeof target === 'string') {
-            var el = byId(target);
-            if (el) return [el];
-            if (nav) {
-                try {
-                    var scoped = nav.querySelectorAll(target);
-                    if (scoped.length) return Array.prototype.slice.call(scoped);
-                } catch (e) {}
-            }
-            try {
-                return Array.prototype.slice.call(doc.querySelectorAll(target));
-            } catch (e) {
-                return [];
-            }
-        }
-        if (typeof target.length === 'number') {
-            var out = [];
-            for (var i = 0; i < target.length; i++) {
-                out = out.concat(resolveSideNavItems(target[i]));
-            }
-            return out;
-        }
-        return [];
+        return resolveTargetElements(target, nav, function () {
+            return getSideNavItems(nav);
+        });
     }
 
     function activateSideElement(el) {
         if (!el) return;
         var nav = (el.closest ? el.closest('.sidenav') : null) || getSideNavEl();
-        var items = getSideNavItems(nav);
-        for (var i = 0; i < items.length; i++) {
-            items[i].classList.remove('gaf-side-active');
-            items[i].removeAttribute('aria-current');
-        }
+        clearActiveMarker(getSideNavItems(nav), 'gaf-side-active');
         el.classList.add('gaf-side-active');
         el.setAttribute('aria-current', 'page');
     }
@@ -1288,11 +1272,7 @@
     function setSideActiveItem(target) {
         if (target === false || target === null) {
             pendingSideActive = target;
-            var items = getSideNavItems(getSideNavEl());
-            for (var i = 0; i < items.length; i++) {
-                items[i].classList.remove('gaf-side-active');
-                items[i].removeAttribute('aria-current');
-            }
+            clearActiveMarker(getSideNavItems(getSideNavEl()), 'gaf-side-active');
             return GAF;
         }
         var found = resolveSideNavItems(target);
@@ -1315,9 +1295,7 @@
             doc.documentElement.classList.toggle('gaf-pinned-nav', config.pinnedNav);
         }
 
-        var container = spec.container;
-        if (typeof container === 'string') container = doc.querySelector(container);
-        if (!container) container = doc.body;
+        var container = resolveContainer(spec.container, doc.body);
         if (!container) return;
 
         var existing = spec.replace !== false ? container.querySelector('#mySidenav, .sidenav') : null;
@@ -1332,9 +1310,7 @@
             closeLink.className = 'closebtn';
             closeLink.setAttribute('role', 'button');
             closeLink.textContent = '\u00d7';
-            closeLink.addEventListener('pointerdown', function (ev) {
-                if (typeof global.ripplet === 'function') global.ripplet(ev);
-            });
+            bindRipple(closeLink);
             closeLink.addEventListener('click', function (ev) {
                 ev.preventDefault();
                 closeNav();
@@ -1433,13 +1409,6 @@
         return controller;
     }
 
-    function flushPendingSideNavs() {
-        while (pendingSideNavs.length) {
-            var entry = pendingSideNavs.shift();
-            mountSideNav(entry.spec, entry.controller);
-        }
-    }
-
     function initExistingBottomBars() {
         var doc = global.document;
         if (!doc) return;
@@ -1489,36 +1458,8 @@
 
     function resolveBottomItems(target) {
         var doc = global.document;
-        if (!doc || target === null || target === undefined) return [];
-        if (target.nodeType === 1) return [target];
-        if (typeof target === 'number') {
-            var list = doc.querySelectorAll('ul.bottom li.bottom > a, ul.bottom > a');
-            return list[target] ? [list[target]] : [];
-        }
-        if (typeof target === 'string') {
-            var el = byId(target);
-            if (el) return [el];
-            var bar = doc.querySelector('ul.bottom');
-            if (bar) {
-                try {
-                    var scoped = bar.querySelectorAll(target);
-                    if (scoped.length) return Array.prototype.slice.call(scoped);
-                } catch (e) {}
-            }
-            try {
-                return Array.prototype.slice.call(doc.querySelectorAll(target));
-            } catch (e) {
-                return [];
-            }
-        }
-        if (typeof target.length === 'number') {
-            var out = [];
-            for (var i = 0; i < target.length; i++) {
-                out = out.concat(resolveBottomItems(target[i]));
-            }
-            return out;
-        }
-        return [];
+        var bar = doc ? doc.querySelector('ul.bottom') : null;
+        return resolveTargetElements(target, bar, 'ul.bottom li.bottom > a, ul.bottom > a');
     }
 
     function applyBottomItemHidden(target, hidden) {
@@ -1554,13 +1495,999 @@
         return setBottomItemHidden(target, false);
     }
 
-    function flushPendingBottomHidden() {
-        while (pendingBottomHidden.length) {
-            var entry = pendingBottomHidden.shift();
-            applyBottomItemHidden(entry.target, entry.hidden);
+    /* ---- Code Blocks (.gaf-code, gaf-code-classic="false") ----------------
+     * Automatic syntax highlighting & safe Text-node escaping. Only activates
+     * when gaf-code-classic="false" is declared; legacy <= 3.13 blocks remain
+     * completely untouched.
+     * --------------------------------------------------------------------- */
+    var HTML_ESCAPE_MAP = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    };
+    var JS_KEYWORDS = {
+        'var': 1, 'let': 1, 'const': 1, 'function': 1, 'return': 1, 'if': 1,
+        'else': 1, 'for': 1, 'while': 1, 'do': 1, 'switch': 1, 'case': 1,
+        'default': 1, 'break': 1, 'continue': 1, 'try': 1, 'catch': 1,
+        'finally': 1, 'throw': 1, 'new': 1, 'delete': 1, 'typeof': 1,
+        'instanceof': 1, 'in': 1, 'of': 1, 'this': 1, 'class': 1, 'extends': 1,
+        'super': 1, 'import': 1, 'export': 1, 'from': 1, 'async': 1, 'await': 1,
+        'yield': 1, 'void': 1
+    };
+    var JS_LITERALS = {
+        'true': 1, 'false': 1, 'null': 1, 'undefined': 1, 'NaN': 1, 'Infinity': 1
+    };
+    var JS_BUILTINS = {
+        'GAF': 1, 'CUI': 1, 'window': 1, 'document': 1, 'console': 1, 'Math': 1,
+        'Object': 1, 'Array': 1, 'JSON': 1, 'String': 1, 'Number': 1, 'Boolean': 1,
+        'Promise': 1, 'Map': 1, 'Set': 1
+    };
+
+    function escapeHtml(str) {
+        return String(str === undefined || str === null ? '' : str).replace(/[&<>"']/g, function (ch) {
+            return HTML_ESCAPE_MAP[ch];
+        });
+    }
+
+    function normalizeCodeSource(raw) {
+        var text = String(raw === undefined || raw === null ? '' : raw).replace(/\r\n?/g, '\n');
+        text = text.replace(/^[ \t]*\n/, '').replace(/\n[ \t]*$/, '');
+        var lines = text.split('\n');
+        var minIndent = null;
+        for (var i = 0; i < lines.length; i++) {
+            if (!lines[i].trim()) continue;
+            var lead = lines[i].match(/^[ \t]*/)[0].length;
+            if (minIndent === null || lead < minIndent) minIndent = lead;
+        }
+        if (minIndent && minIndent > 0) {
+            for (var j = 0; j < lines.length; j++) {
+                lines[j] = lines[j].slice(minIndent);
+            }
+            text = lines.join('\n');
+        }
+        return text;
+    }
+
+    function pushCodeToken(tokens, cls, text) {
+        if (!text) return;
+        var last = tokens.length ? tokens[tokens.length - 1] : null;
+        if (last && last.cls === cls) {
+            last.text += text;
+        } else {
+            tokens.push({ cls: cls, text: text });
         }
     }
 
+    function isIdentStart(ch) {
+        return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_' || ch === '$';
+    }
+
+    function isIdentPart(ch) {
+        return isIdentStart(ch) || (ch >= '0' && ch <= '9');
+    }
+
+    function isDigit(ch) {
+        return ch >= '0' && ch <= '9';
+    }
+
+    function isHexDigit(ch) {
+        return isDigit(ch) || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F');
+    }
+
+    function scanQuotedString(code, start, allowNewline) {
+        var quote = code[start];
+        var i = start + 1;
+        while (i < code.length) {
+            var ch = code[i];
+            if (ch === '\\') {
+                i += (i + 1 < code.length) ? 2 : 1;
+                continue;
+            }
+            if (ch === quote) {
+                return i + 1;
+            }
+            if (!allowNewline && ch === '\n') {
+                return i;
+            }
+            i += 1;
+        }
+        return i;
+    }
+
+    function tokenizeJs(code, out) {
+        var tokens = out || [];
+        var i = 0;
+        var len = code.length;
+        var canRegex = true;
+
+        while (i < len) {
+            var ch = code[i];
+            var next = i + 1 < len ? code[i + 1] : '';
+
+            if (ch === '/' && next === '/') {
+                var lineEnd = code.indexOf('\n', i + 2);
+                var endLine = lineEnd === -1 ? len : lineEnd;
+                pushCodeToken(tokens, 'trip gaf-code-comment', code.slice(i, endLine));
+                i = endLine;
+                continue;
+            }
+
+            if (ch === '/' && next === '*') {
+                var closeIdx = code.indexOf('*/', i + 2);
+                var endBlock = closeIdx === -1 ? len : closeIdx + 2;
+                pushCodeToken(tokens, 'trip gaf-code-comment', code.slice(i, endBlock));
+                i = endBlock;
+                continue;
+            }
+
+            if (ch === '\'' || ch === '"' || ch === '`') {
+                var strEnd = scanQuotedString(code, i, ch === '`');
+                pushCodeToken(tokens, 'gaf-code-str', code.slice(i, strEnd));
+                i = strEnd;
+                canRegex = false;
+                continue;
+            }
+
+            if (ch === '/' && canRegex) {
+                var j = i + 1;
+                var inClass = false;
+                var closed = false;
+                while (j < len && code[j] !== '\n') {
+                    if (code[j] === '\\') {
+                        j += (j + 1 < len) ? 2 : 1;
+                        continue;
+                    }
+                    if (code[j] === '[') {
+                        inClass = true;
+                    } else if (code[j] === ']' && inClass) {
+                        inClass = false;
+                    } else if (code[j] === '/' && !inClass) {
+                        j += 1;
+                        closed = true;
+                        break;
+                    }
+                    j += 1;
+                }
+                if (closed) {
+                    while (j < len && ((code[j] >= 'a' && code[j] <= 'z') || (code[j] >= 'A' && code[j] <= 'Z'))) {
+                        j += 1;
+                    }
+                    pushCodeToken(tokens, 'gaf-code-str', code.slice(i, j));
+                    i = j;
+                    canRegex = false;
+                    continue;
+                }
+            }
+
+            if (isDigit(ch) || (ch === '.' && isDigit(next))) {
+                var n = i;
+                if (code[n] === '0' && (code[n + 1] === 'x' || code[n + 1] === 'X')) {
+                    n += 2;
+                    while (n < len && isHexDigit(code[n])) n += 1;
+                } else {
+                    while (n < len && (isDigit(code[n]) || code[n] === '.')) n += 1;
+                }
+                pushCodeToken(tokens, 'gaf-code-num', code.slice(i, n));
+                i = n;
+                canRegex = false;
+                continue;
+            }
+
+            if (isIdentStart(ch)) {
+                var k = i + 1;
+                while (k < len && isIdentPart(code[k])) k += 1;
+                var word = code.slice(i, k);
+                var la = k;
+                while (la < len && (code[la] === ' ' || code[la] === '\t')) la += 1;
+                if (JS_LITERALS[word]) {
+                    pushCodeToken(tokens, 'gaf-code-num', word);
+                    canRegex = false;
+                } else if (JS_KEYWORDS[word]) {
+                    pushCodeToken(tokens, 'nickname gaf-code-key', word);
+                    canRegex = true;
+                } else if (JS_BUILTINS[word]) {
+                    pushCodeToken(tokens, 'nickname gaf-code-key', word);
+                    canRegex = false;
+                } else if (code[la] === '(') {
+                    pushCodeToken(tokens, 'gaf-code-fn', word);
+                    canRegex = false;
+                } else {
+                    pushCodeToken(tokens, '', word);
+                    canRegex = false;
+                }
+                i = k;
+                continue;
+            }
+
+            pushCodeToken(tokens, '', ch);
+            if (ch !== ' ' && ch !== '\t' && ch !== '\n') {
+                canRegex = '=(,[{:;!&|?+-*/%~^'.indexOf(ch) !== -1;
+            }
+            i += 1;
+        }
+        return tokens;
+    }
+
+    function tokenizeCss(code, out) {
+        var tokens = out || [];
+        var i = 0;
+        var len = code.length;
+        var braceDepth = 0;
+        var inPropValue = false;
+
+        while (i < len) {
+            var ch = code[i];
+            var next = i + 1 < len ? code[i + 1] : '';
+
+            if (ch === '/' && next === '*') {
+                var closeIdx = code.indexOf('*/', i + 2);
+                var endBlock = closeIdx === -1 ? len : closeIdx + 2;
+                pushCodeToken(tokens, 'trip gaf-code-comment', code.slice(i, endBlock));
+                i = endBlock;
+                continue;
+            }
+
+            if (ch === '\'' || ch === '"') {
+                var strEnd = scanQuotedString(code, i, false);
+                pushCodeToken(tokens, 'gaf-code-str', code.slice(i, strEnd));
+                i = strEnd;
+                continue;
+            }
+
+            if (ch === '@') {
+                var a = i + 1;
+                while (a < len && (isIdentPart(code[a]) || code[a] === '-')) a += 1;
+                pushCodeToken(tokens, 'nickname gaf-code-key', code.slice(i, a));
+                i = a;
+                continue;
+            }
+
+            if (ch === '{') {
+                braceDepth += 1;
+                inPropValue = false;
+                pushCodeToken(tokens, '', ch);
+                i += 1;
+                continue;
+            }
+            if (ch === '}') {
+                braceDepth = Math.max(0, braceDepth - 1);
+                inPropValue = false;
+                pushCodeToken(tokens, '', ch);
+                i += 1;
+                continue;
+            }
+            if (ch === ':' && braceDepth > 0) {
+                inPropValue = true;
+                pushCodeToken(tokens, '', ch);
+                i += 1;
+                continue;
+            }
+            if (ch === ';' && braceDepth > 0) {
+                inPropValue = false;
+                pushCodeToken(tokens, '', ch);
+                i += 1;
+                continue;
+            }
+
+            if (ch === '#' && isHexDigit(next) && braceDepth > 0 && inPropValue) {
+                var h = i + 1;
+                while (h < len && isHexDigit(code[h])) h += 1;
+                pushCodeToken(tokens, 'gaf-code-num', code.slice(i, h));
+                i = h;
+                continue;
+            }
+
+            if (braceDepth > 0 && inPropValue && (isDigit(ch) || (ch === '-' && isDigit(next)) || (ch === '.' && isDigit(next)))) {
+                var u = i + (ch === '-' ? 1 : 0);
+                while (u < len && (isDigit(code[u]) || code[u] === '.')) u += 1;
+                while (u < len && ((code[u] >= 'a' && code[u] <= 'z') || code[u] === '%')) u += 1;
+                pushCodeToken(tokens, 'gaf-code-num', code.slice(i, u));
+                i = u;
+                continue;
+            }
+
+            if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '-') {
+                var p = i + 1;
+                while (p < len && (isIdentPart(code[p]) || code[p] === '-')) p += 1;
+                var word = code.slice(i, p);
+                if (braceDepth > 0 && !inPropValue) {
+                    pushCodeToken(tokens, 'gaf-code-attr', word);
+                } else if (braceDepth === 0) {
+                    pushCodeToken(tokens, 'nickname gaf-code-key', word);
+                } else {
+                    pushCodeToken(tokens, '', word);
+                }
+                i = p;
+                continue;
+            }
+
+            pushCodeToken(tokens, '', ch);
+            i += 1;
+        }
+        return tokens;
+    }
+
+    function tokenizeHtml(code, out) {
+        var tokens = out || [];
+        var i = 0;
+        var len = code.length;
+        var lower = code.toLowerCase();
+
+        while (i < len) {
+            if (code[i] === '<') {
+                if (code.slice(i, i + 4) === '<!--') {
+                    var cEnd = code.indexOf('-->', i + 4);
+                    var commentEnd = cEnd === -1 ? len : cEnd + 3;
+                    pushCodeToken(tokens, 'trip gaf-code-comment', code.slice(i, commentEnd));
+                    i = commentEnd;
+                    continue;
+                }
+
+                if (code[i + 1] === '!') {
+                    var d = i + 2;
+                    while (d < len && code[d] !== '>') {
+                        if (code[d] === '"' || code[d] === '\'') {
+                            d = scanQuotedString(code, d, true);
+                        } else {
+                            d += 1;
+                        }
+                    }
+                    if (d < len && code[d] === '>') d += 1;
+                    pushCodeToken(tokens, 'nickname gaf-code-key', code.slice(i, d));
+                    i = d;
+                    continue;
+                }
+
+                var isClosing = code[i + 1] === '/';
+                var nameStart = i + (isClosing ? 2 : 1);
+                if (nameStart < len && ((code[nameStart] >= 'a' && code[nameStart] <= 'z') || (code[nameStart] >= 'A' && code[nameStart] <= 'Z'))) {
+                    var nEnd = nameStart + 1;
+                    while (nEnd < len && (isIdentPart(code[nEnd]) || code[nEnd] === ':' || code[nEnd] === '-')) {
+                        nEnd += 1;
+                    }
+                    var tagName = lower.slice(nameStart, nEnd);
+                    pushCodeToken(tokens, 'nickname gaf-code-key', code.slice(i, nEnd));
+                    i = nEnd;
+
+                    var hasSrc = false;
+                    var selfClosing = false;
+                    while (i < len && code[i] !== '>') {
+                        if (code[i] === '/' && code[i + 1] === '>') {
+                            selfClosing = true;
+                            pushCodeToken(tokens, 'nickname gaf-code-key', '/>');
+                            i += 2;
+                            break;
+                        }
+                        if (code[i] === '"' || code[i] === '\'') {
+                            var valEnd = scanQuotedString(code, i, true);
+                            pushCodeToken(tokens, 'gaf-code-str', code.slice(i, valEnd));
+                            i = valEnd;
+                            continue;
+                        }
+                        if (isIdentStart(code[i]) || code[i] === ':') {
+                            var aEnd = i + 1;
+                            while (aEnd < len && (isIdentPart(code[aEnd]) || code[aEnd] === ':' || code[aEnd] === '-' || code[aEnd] === '.')) {
+                                aEnd += 1;
+                            }
+                            var attr = code.slice(i, aEnd);
+                            if (attr.toLowerCase() === 'src') hasSrc = true;
+                            pushCodeToken(tokens, 'gaf-code-attr', attr);
+                            i = aEnd;
+                            continue;
+                        }
+                        pushCodeToken(tokens, '', code[i]);
+                        i += 1;
+                    }
+                    if (!selfClosing && i < len && code[i] === '>') {
+                        pushCodeToken(tokens, 'nickname gaf-code-key', '>');
+                        i += 1;
+                    }
+
+                    if (!isClosing && !selfClosing && ((tagName === 'script' && !hasSrc) || tagName === 'style')) {
+                        var closeTagIdx = lower.indexOf('</' + tagName, i);
+                        var bodyEnd = closeTagIdx === -1 ? len : closeTagIdx;
+                        var innerBody = code.slice(i, bodyEnd);
+                        if (innerBody) {
+                            if (tagName === 'script') tokenizeJs(innerBody, tokens);
+                            else tokenizeCss(innerBody, tokens);
+                        }
+                        i = bodyEnd;
+                    }
+                    continue;
+                }
+            }
+
+            var nextLt = code.indexOf('<', i + 1);
+            var textEnd = nextLt === -1 ? len : nextLt;
+            pushCodeToken(tokens, '', code.slice(i, textEnd));
+            i = textEnd;
+        }
+        return tokens;
+    }
+
+    function detectCodeLang(code, hint) {
+        if (hint) {
+            var h = String(hint).trim().toLowerCase();
+            if (h === 'html' || h === 'xml' || h === 'svg') return 'html';
+            if (h === 'css' || h === 'scss') return 'css';
+            if (h === 'js' || h === 'javascript' || h === 'json') return 'js';
+            if (h === 'plain' || h === 'text' || h === 'none') return 'plain';
+        }
+        var trimmed = code.trim();
+        if (!trimmed) return 'plain';
+        if (/^(?:<!--|<!doctype\b|<\/?[a-zA-Z][\w:-]*(?:\s|>|\/))/.test(trimmed)) return 'html';
+        if (/@(?:media|layer|keyframes|supports|font-face|import)\b/.test(trimmed)) return 'css';
+        if (!/\b(?:var|let|const|function|return|window|document)\b/.test(trimmed) &&
+            /^[.#a-zA-Z:][^{\n]*\{[^}]*:[ \t]*[^;\n]+;/.test(trimmed)) {
+            return 'css';
+        }
+        if (/<\/?[a-zA-Z][\w:-]*(?:\s+[\w:-]+=|\s*\/?>)/.test(trimmed) &&
+            !/\b(?:var|let|const|function|return)\b/.test(trimmed)) {
+            return 'html';
+        }
+        return 'js';
+    }
+
+    function tokenizeCode(code, lang) {
+        if (lang === 'plain') return [{ cls: '', text: code }];
+        if (lang === 'html') return tokenizeHtml(code);
+        if (lang === 'css') return tokenizeCss(code);
+        return tokenizeJs(code);
+    }
+
+    function isRenderedCodeNode(el) {
+        if (!el || !el.children || !renderedCodeSpans) return false;
+        for (var i = 0; i < el.children.length; i++) {
+            if (!renderedCodeSpans.has(el.children[i])) return false;
+        }
+        return el._gafCodeRendered === true;
+    }
+
+    function renderCodeTokens(doc, container, tokens) {
+        var frag = doc.createDocumentFragment ? doc.createDocumentFragment() : null;
+        var dest = frag || container;
+        container.textContent = '';
+        for (var i = 0; i < tokens.length; i++) {
+            var tok = tokens[i];
+            if (!tok.cls) {
+                dest.appendChild(doc.createTextNode(tok.text));
+            } else {
+                var span = doc.createElement('span');
+                span.className = tok.cls;
+                span.textContent = tok.text;
+                if (renderedCodeSpans) renderedCodeSpans.add(span);
+                dest.appendChild(span);
+            }
+        }
+        if (frag) container.appendChild(frag);
+    }
+
+    function resolveCodeTarget(el) {
+        if (!el || el.nodeType !== 1) return el;
+        if (el.tagName === 'DIV') {
+            var child = el.querySelector ? el.querySelector('pre, code') : null;
+            if (child) return child;
+        }
+        return el;
+    }
+
+    function highlightCodeElement(el, options) {
+        var doc = global.document;
+        if (!doc || !el || el.nodeType !== 1) return null;
+
+        if (typeof options === 'string') {
+            options = { code: options };
+        }
+        options = options || {};
+
+        if (!options.force && el.getAttribute('gaf-code-classic') !== 'false') {
+            return el;
+        }
+
+        if (el.tagName === 'TEXTAREA' || (el.tagName === 'SCRIPT' && el.getAttribute('type') === 'text/plain')) {
+            var pre = doc.createElement('pre');
+            pre.className = el.className ? el.className : 'gaf-code';
+            if (!pre.classList.contains('gaf-code')) pre.classList.add('gaf-code');
+            if (el.id) pre.id = el.id;
+            pre.setAttribute('gaf-code-classic', 'false');
+            var langAttr = el.getAttribute('data-lang');
+            if (langAttr) pre.setAttribute('data-lang', langAttr);
+            var rawInput = options.code !== undefined ? options.code : (el.tagName === 'TEXTAREA' ? el.value : el.textContent);
+            if (el.parentNode) el.parentNode.replaceChild(pre, el);
+            el = pre;
+            options = { code: rawInput, lang: options.lang || langAttr, force: true };
+        }
+
+        var target = resolveCodeTarget(el);
+        if (!target.classList.contains('gaf-code') &&
+            !(el.classList && el.classList.contains('gaf-code'))) {
+            target.classList.add('gaf-code');
+        }
+
+        var rawCode = options.code !== undefined ? options.code : target.textContent;
+        var source = normalizeCodeSource(rawCode);
+        var lang = detectCodeLang(source, options.lang || target.getAttribute('data-lang') || el.getAttribute('data-lang'));
+
+        if (target._gafCodeSource === source && target._gafCodeLang === lang && isRenderedCodeNode(target)) {
+            return target;
+        }
+
+        var tokens = tokenizeCode(source, lang);
+        renderCodeTokens(doc, target, tokens);
+        target._gafCodeSource = source;
+        target._gafCodeLang = lang;
+        target._gafCodeRendered = true;
+        if (codeObserver && typeof codeObserver.takeRecords === 'function') {
+            codeObserver.takeRecords();
+        }
+        return target;
+    }
+
+    /* Highlight a specific code element (when passed) or all modern blocks
+       marked with gaf-code-classic="false". Legacy blocks are never modified. */
+    function highlightCode(target, options) {
+        var doc = global.document;
+        if (!doc) return GAF;
+        if (!target) {
+            var list = doc.querySelectorAll('[gaf-code-classic="false"]');
+            for (var i = 0; i < list.length; i++) {
+                highlightCodeElement(list[i], options);
+            }
+            return GAF;
+        }
+        var el = typeof target === 'string' ? (byId(target) || doc.querySelector(target)) : target;
+        if (el) highlightCodeElement(el, options);
+        return GAF;
+    }
+
+    function observeCodeBlocks() {
+        var doc = global.document;
+        if (codeObserverBound || !doc || !doc.body || typeof global.MutationObserver !== 'function') return;
+        codeObserverBound = true;
+        codeObserver = new global.MutationObserver(function (mutations) {
+            for (var m = 0; m < mutations.length; m++) {
+                var rec = mutations[m];
+                if (rec.type === 'attributes') {
+                    if (rec.target && rec.target.getAttribute && rec.target.getAttribute('gaf-code-classic') === 'false') {
+                        highlightCodeElement(rec.target);
+                    }
+                } else if (rec.type === 'childList') {
+                    var tgt = rec.target;
+                    while (tgt && tgt !== doc && tgt.nodeType === 1) {
+                        if (tgt.getAttribute && tgt.getAttribute('gaf-code-classic') === 'false') {
+                            highlightCodeElement(tgt);
+                            break;
+                        }
+                        tgt = tgt.parentNode;
+                    }
+                    for (var a = 0; a < rec.addedNodes.length; a++) {
+                        var added = rec.addedNodes[a];
+                        if (!added || added.nodeType !== 1) continue;
+                        if (added.getAttribute && added.getAttribute('gaf-code-classic') === 'false') {
+                            highlightCodeElement(added);
+                        }
+                        if (added.querySelectorAll) {
+                            var nested = added.querySelectorAll('[gaf-code-classic="false"]');
+                            for (var n = 0; n < nested.length; n++) {
+                                highlightCodeElement(nested[n]);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        codeObserver.observe(doc.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['gaf-code-classic', 'data-lang']
+        });
+    }
+
+    var TOKEN_TYPE_CLASS = {
+        comment: 'trip gaf-code-comment',
+        trip: 'trip gaf-code-comment',
+        key: 'nickname gaf-code-key',
+        keyword: 'nickname gaf-code-key',
+        nickname: 'nickname gaf-code-key',
+        str: 'gaf-code-str',
+        string: 'gaf-code-str',
+        num: 'gaf-code-num',
+        number: 'gaf-code-num',
+        attr: 'gaf-code-attr',
+        fn: 'gaf-code-fn',
+        val: 'text gaf-code-val',
+        text: 'text gaf-code-val'
+    };
+
+    function normalizeCodeBlockSpec(optionsOrCode) {
+        if (typeof optionsOrCode === 'string') {
+            return { code: optionsOrCode };
+        }
+        if (Array.isArray(optionsOrCode)) {
+            return { code: optionsOrCode.join('\n') };
+        }
+        var spec = optionsOrCode || {};
+        if (Array.isArray(spec.lines) && spec.code === undefined) {
+            spec = Object.assign({}, spec, { code: spec.lines.join('\n') });
+        }
+        return spec;
+    }
+
+    function applyExplicitTokens(doc, container, rawTokens) {
+        var tokens = [];
+        for (var i = 0; i < rawTokens.length; i++) {
+            var item = rawTokens[i];
+            if (typeof item === 'string') {
+                pushCodeToken(tokens, '', item);
+            } else if (Array.isArray(item)) {
+                pushCodeToken(tokens, TOKEN_TYPE_CLASS[item[0]] || item[0] || '', String(item[1] || ''));
+            } else if (item) {
+                var cls = item.className || TOKEN_TYPE_CLASS[item.type] || '';
+                pushCodeToken(tokens, cls, String(item.text !== undefined ? item.text : (item.value || '')));
+            }
+        }
+        renderCodeTokens(doc, container, tokens);
+        container._gafCodeSource = container.textContent;
+        container._gafCodeRendered = true;
+    }
+
+    function mountCodeBlock(spec, controller) {
+        var doc = global.document;
+        if (!doc) return;
+
+        var targetEl = spec.target || spec.replace;
+        if (typeof targetEl === 'string') targetEl = doc.querySelector(targetEl);
+
+        var root;
+        var pre;
+        if (targetEl && targetEl.nodeType === 1) {
+            if (spec.wrap) {
+                root = targetEl.tagName === 'DIV' ? targetEl : doc.createElement('div');
+                root.className = spec.wrapClassName ? ('chatinfo ' + spec.wrapClassName) : 'chatinfo';
+                if (spec.id) root.id = spec.id;
+                while (root.firstChild) root.removeChild(root.firstChild);
+                pre = doc.createElement('pre');
+                root.appendChild(pre);
+                if (root !== targetEl && targetEl.parentNode) {
+                    targetEl.parentNode.replaceChild(root, targetEl);
+                }
+            } else if (targetEl.tagName === 'PRE' || targetEl.tagName === 'CODE') {
+                pre = targetEl;
+                root = pre;
+            } else {
+                pre = doc.createElement('pre');
+                root = pre;
+                if (targetEl.parentNode) targetEl.parentNode.replaceChild(pre, targetEl);
+            }
+        } else {
+            pre = doc.createElement('pre');
+            root = pre;
+            if (spec.wrap) {
+                var wrap = doc.createElement('div');
+                wrap.className = spec.wrapClassName ? ('chatinfo ' + spec.wrapClassName) : 'chatinfo';
+                if (spec.id) wrap.id = spec.id;
+                wrap.appendChild(pre);
+                root = wrap;
+            }
+        }
+
+        pre.className = spec.className ? ('gaf-code ' + spec.className) : 'gaf-code';
+        if (spec.id && !spec.wrap) pre.id = spec.id;
+        if (spec.classic) {
+            pre.setAttribute('gaf-code-classic', 'true');
+        } else {
+            pre.setAttribute('gaf-code-classic', 'false');
+        }
+        if (spec.lang) {
+            pre.setAttribute('data-lang', spec.lang);
+        }
+
+        if (spec.ripple && !root._gafCodeRippleBound) {
+            root._gafCodeRippleBound = true;
+            bindRipple(root);
+        }
+
+        if (!targetEl) {
+            appendNodeToContainer(doc, root, spec);
+        }
+
+        controller.el = root;
+        controller.codeEl = pre;
+
+        if (Array.isArray(spec.tokens)) {
+            applyExplicitTokens(doc, pre, spec.tokens);
+        } else {
+            var raw = spec.code !== undefined ? spec.code : (spec.text !== undefined ? spec.text : '');
+            if (spec.classic) {
+                pre.textContent = normalizeCodeSource(raw);
+                pre._gafCodeSource = pre.textContent;
+                pre._gafCodeRendered = false;
+            } else {
+                highlightCodeElement(pre, { code: raw, lang: spec.lang, force: true });
+            }
+        }
+    }
+
+    function codeBlock(optionsOrCode) {
+        var spec = normalizeCodeBlockSpec(optionsOrCode);
+        var doc = global.document;
+        if (!doc) return null;
+
+        var controller = {
+            el: null,
+            codeEl: null,
+            setCode: function (nextCode, lang) {
+                var nextRaw = Array.isArray(nextCode) ? nextCode.join('\n') : nextCode;
+                if (!controller.codeEl) {
+                    spec.code = nextRaw;
+                    if (lang !== undefined) spec.lang = lang;
+                    return controller;
+                }
+                if (lang !== undefined) {
+                    controller.codeEl.setAttribute('data-lang', lang);
+                }
+                if (spec.classic) {
+                    controller.codeEl.textContent = normalizeCodeSource(nextRaw);
+                    controller.codeEl._gafCodeSource = controller.codeEl.textContent;
+                } else {
+                    highlightCodeElement(controller.codeEl, {
+                        code: nextRaw,
+                        lang: lang || spec.lang,
+                        force: true
+                    });
+                }
+                return controller;
+            },
+            getCode: function () {
+                if (!controller.codeEl) {
+                    return spec.code !== undefined ? String(spec.code) : (spec.text || '');
+                }
+                return controller.codeEl.textContent;
+            },
+            setLang: function (lang) {
+                spec.lang = lang;
+                if (!controller.codeEl) return controller;
+                if (lang) controller.codeEl.setAttribute('data-lang', lang);
+                else controller.codeEl.removeAttribute('data-lang');
+                if (!spec.classic) {
+                    highlightCodeElement(controller.codeEl, {
+                        code: controller.codeEl.textContent,
+                        lang: lang,
+                        force: true
+                    });
+                }
+                return controller;
+            },
+            remove: function () {
+                if (controller.el && controller.el.parentNode) {
+                    controller.el.parentNode.removeChild(controller.el);
+                }
+                controller.el = null;
+                controller.codeEl = null;
+            }
+        };
+
+        if (needsDomReadyForSpec(doc, spec)) {
+            pendingCodeBlocks.push({ spec: spec, controller: controller });
+        } else {
+            mountCodeBlock(spec, controller);
+        }
+        return controller;
+    }
+
+    function needsDomReadyForSpec(doc, spec) {
+        if (spec.mount === false || spec.container === false) return false;
+        if (!doc.body) return true;
+        return doc.readyState === 'loading' &&
+            (typeof spec.container === 'string' || typeof (spec.target || spec.replace) === 'string');
+    }
+
+    function appendNodeToContainer(doc, node, spec) {
+        if (spec.mount === false || spec.container === false) return;
+        var parent = resolveContainer(spec.container, doc.body);
+        if (!parent) return;
+        if (spec.prepend && parent.firstChild) {
+            parent.insertBefore(node, parent.firstChild);
+        } else {
+            parent.appendChild(node);
+        }
+    }
+
+    /* ---- Inputs (.gaf-field / .gafinput / input.gaf) ---------------------- */
+    function normalizeInputSpec(optionsOrLabel) {
+        if (typeof optionsOrLabel === 'string') {
+            return { label: optionsOrLabel };
+        }
+        return optionsOrLabel || {};
+    }
+
+    function createInputLabel(doc, inputId, text, spec) {
+        var labelEl = doc.createElement('label');
+        labelEl.className = spec.labelClassName ? ('gafinput ' + spec.labelClassName) : 'gafinput';
+        if (spec.labelId) labelEl.id = spec.labelId;
+        labelEl.setAttribute('for', inputId);
+        labelEl.textContent = text;
+        return labelEl;
+    }
+
+    function mountInput(spec, controller) {
+        var doc = global.document;
+        if (!doc) return;
+
+        var targetEl = spec.target || spec.replace;
+        if (typeof targetEl === 'string') targetEl = doc.querySelector(targetEl);
+
+        var field;
+        if (targetEl && targetEl.nodeType === 1) {
+            if (targetEl.tagName === 'DIV') {
+                field = targetEl;
+                while (field.firstChild) field.removeChild(field.firstChild);
+            } else {
+                field = doc.createElement('div');
+                if (targetEl.parentNode) targetEl.parentNode.replaceChild(field, targetEl);
+            }
+        } else {
+            field = doc.createElement('div');
+        }
+
+        var extraFieldCls = spec.fieldClassName || spec.wrapperClassName;
+        field.className = extraFieldCls ? ('gaf-field ' + extraFieldCls) : 'gaf-field';
+        if (spec.fieldId) field.id = spec.fieldId;
+
+        var inputId = spec.id || ('gaf-input-' + (++inputSeq));
+        var inputEl = doc.createElement('input');
+        inputEl.id = inputId;
+        inputEl.className = spec.className ? ('gaf ' + spec.className) : 'gaf';
+        inputEl.type = spec.type || 'text';
+        if (spec.name) inputEl.name = spec.name;
+        if (spec.placeholder !== undefined && spec.placeholder !== null) {
+            inputEl.placeholder = String(spec.placeholder);
+        }
+        if (spec.value !== undefined && spec.value !== null) {
+            inputEl.value = String(spec.value);
+        }
+        if (spec.disabled) inputEl.disabled = true;
+        if (spec.readOnly || spec.readonly) inputEl.readOnly = true;
+        if (spec.required) inputEl.required = true;
+        if (spec.maxLength !== undefined) inputEl.maxLength = spec.maxLength;
+        if (spec.autocomplete !== undefined) inputEl.autocomplete = spec.autocomplete;
+        if (spec.ariaLabel) inputEl.setAttribute('aria-label', spec.ariaLabel);
+
+        var labelEl = null;
+        if (spec.label !== false && (spec.label !== undefined || spec.title !== undefined)) {
+            var labelText = spec.label !== undefined ? String(spec.label) : String(spec.title);
+            labelEl = createInputLabel(doc, inputId, labelText, spec);
+            field.appendChild(labelEl);
+        }
+        field.appendChild(inputEl);
+
+        if (typeof spec.onInput === 'function') {
+            inputEl.addEventListener('input', function (ev) {
+                spec.onInput.call(inputEl, inputEl.value, ev);
+            });
+        }
+        if (typeof spec.onChange === 'function') {
+            inputEl.addEventListener('change', function (ev) {
+                spec.onChange.call(inputEl, inputEl.value, ev);
+            });
+        }
+        if (typeof spec.onFocus === 'function') {
+            inputEl.addEventListener('focus', function (ev) {
+                spec.onFocus.call(inputEl, ev);
+            });
+        }
+        if (typeof spec.onBlur === 'function') {
+            inputEl.addEventListener('blur', function (ev) {
+                spec.onBlur.call(inputEl, ev);
+            });
+        }
+        if (typeof spec.onKeyDown === 'function' || typeof spec.onEnter === 'function') {
+            inputEl.addEventListener('keydown', function (ev) {
+                if (typeof spec.onKeyDown === 'function') {
+                    spec.onKeyDown.call(inputEl, ev);
+                }
+                if ((ev.key === 'Enter' || ev.keyCode === 13) && typeof spec.onEnter === 'function') {
+                    spec.onEnter.call(inputEl, inputEl.value, ev);
+                }
+            });
+        }
+
+        if (!targetEl) {
+            appendNodeToContainer(doc, field, spec);
+        }
+
+        controller.el = field;
+        controller.fieldEl = field;
+        controller.labelEl = labelEl;
+        controller.inputEl = inputEl;
+    }
+
+    function gafInput(optionsOrLabel) {
+        var spec = normalizeInputSpec(optionsOrLabel);
+        var doc = global.document;
+        if (!doc) return null;
+
+        var controller = {
+            el: null,
+            fieldEl: null,
+            labelEl: null,
+            inputEl: null,
+            getValue: function () {
+                if (!controller.inputEl) {
+                    return spec.value !== undefined && spec.value !== null ? String(spec.value) : '';
+                }
+                return controller.inputEl.value;
+            },
+            setValue: function (val) {
+                var str = val === undefined || val === null ? '' : String(val);
+                if (!controller.inputEl) {
+                    spec.value = str;
+                    return controller;
+                }
+                controller.inputEl.value = str;
+                return controller;
+            },
+            setLabel: function (text) {
+                var str = text === undefined || text === null ? '' : String(text);
+                if (!controller.inputEl) {
+                    spec.label = str;
+                    return controller;
+                }
+                if (!controller.labelEl) {
+                    controller.labelEl = createInputLabel(doc, controller.inputEl.id, str, spec);
+                    controller.fieldEl.insertBefore(controller.labelEl, controller.inputEl);
+                } else {
+                    controller.labelEl.textContent = str;
+                }
+                return controller;
+            },
+            setPlaceholder: function (text) {
+                var str = text === undefined || text === null ? '' : String(text);
+                if (!controller.inputEl) {
+                    spec.placeholder = str;
+                    return controller;
+                }
+                controller.inputEl.placeholder = str;
+                return controller;
+            },
+            setDisabled: function (disabled) {
+                var flag = Boolean(disabled);
+                if (!controller.inputEl) {
+                    spec.disabled = flag;
+                    return controller;
+                }
+                controller.inputEl.disabled = flag;
+                return controller;
+            },
+            focus: function () {
+                if (controller.inputEl && typeof controller.inputEl.focus === 'function') {
+                    controller.inputEl.focus();
+                }
+                return controller;
+            },
+            remove: function () {
+                if (controller.el && controller.el.parentNode) {
+                    controller.el.parentNode.removeChild(controller.el);
+                }
+                controller.el = null;
+                controller.fieldEl = null;
+                controller.labelEl = null;
+                controller.inputEl = null;
+            }
+        };
+
+        if (needsDomReadyForSpec(doc, spec)) {
+            pendingInputs.push({ spec: spec, controller: controller });
+        } else {
+            mountInput(spec, controller);
+        }
+        return controller;
+    }
+
+    /* ---- Legacy Global Utilities & Public Exports ------------------------ */
     function aHref(url) {
         global.location.href = url;
     }
@@ -1581,30 +2508,42 @@
         while (new Date().getTime() < startTime + milliSeconds) {}
     }
 
-    if (global.document.readyState === 'loading') {
-        global.document.addEventListener('DOMContentLoaded', function () {
-            bindVisibility();
-            bindStickyTopbar();
-            bindBackdropAndJquery();
-            observeAlerts();
-            flushPendingBackdrops();
-            flushPendingSideNavs();
-            flushPendingTopBars();
-            flushPendingBottomBars();
-            flushPendingBottomHidden();
-            initExistingBottomBars();
+    function flushBottomHidden() {
+        flushQueue(pendingBottomHidden, function (entry) {
+            applyBottomItemHidden(entry.target, entry.hidden);
         });
-    } else {
+    }
+
+    function flushMountQueue(queue, mountFn) {
+        flushQueue(queue, function (entry) {
+            mountFn(entry.spec, entry.controller);
+        });
+    }
+
+    function boot() {
         bindVisibility();
         bindStickyTopbar();
         bindBackdropAndJquery();
         observeAlerts();
-        flushPendingBackdrops();
-        flushPendingSideNavs();
-        flushPendingTopBars();
-        flushPendingBottomBars();
-        flushPendingBottomHidden();
+        flushQueue(pendingBackdrops, function (entry) {
+            if (entry.show) entry.ctrl.open();
+            else entry.mount();
+        });
+        flushMountQueue(pendingSideNavs, mountSideNav);
+        flushMountQueue(pendingTopBars, mountTopBar);
+        flushMountQueue(pendingBottomBars, mountBottomBar);
+        flushBottomHidden();
         initExistingBottomBars();
+        flushMountQueue(pendingCodeBlocks, mountCodeBlock);
+        flushMountQueue(pendingInputs, mountInput);
+        highlightCode();
+        observeCodeBlocks();
+    }
+
+    if (global.document.readyState === 'loading') {
+        global.document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
     }
 
     var GAF = {
@@ -1624,6 +2563,11 @@
         setBottomItemHidden: setBottomItemHidden,
         hideBottomItem: hideBottomItem,
         showBottomItem: showBottomItem,
+        escapeHtml: escapeHtml,
+        highlightCode: highlightCode,
+        codeBlock: codeBlock,
+        input: gafInput,
+        gafInput: gafInput,
         alert: alert,
         alertOpen: alertOpen,
         alertClose: alertClose,
@@ -1638,6 +2582,7 @@
     };
 
     global.GAF = GAF;
+    global.gaf = GAF;
     global.gafVersion = 'GS App Frame by zzChumo,Version ' + VERSION;
     global.openNav = openNav;
     global.closeNav = closeNav;

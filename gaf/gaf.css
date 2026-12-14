@@ -23,7 +23,7 @@
 }
 
 /* ==========================================================================
-   GS App Frame (GAF) V3.13 — Core Stylesheet
+   GS App Frame (GAF) V3.15 — Core Stylesheet
    WTFPL v2
    ========================================================================== */
 
@@ -449,6 +449,7 @@ a.floaticon {
     transition: all 0.3s linear;
 }
 
+/* ---- Section Headers & Side Accent (.side / .side-title) ----------------- */
 .side {
     border-left: 5px solid var(--gaf-accent);
     text-indent: 20px;
@@ -473,8 +474,10 @@ a.floaticon {
     padding-left: 0px;
 }
 
+/* ---- Code Blocks (div.chatinfo / .gaf-code) ------------------------------ */
 div.chatinfo,
-.gaf-code {
+.gaf-code,
+pre:has(> .gaf-code) {
     border: #555 solid 2px;
     border-radius: 15px;
     background: #222;
@@ -487,6 +490,7 @@ div.chatinfo,
 
 .gaf-code,
 .gaf-code pre,
+.gaf-code code,
 div.chatinfo .gaf-code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     line-height: 1.6;
@@ -494,13 +498,20 @@ div.chatinfo .gaf-code {
     color: #a6a28c;
 }
 
-pre.gaf-code {
+code.gaf-code {
+    display: block;
+}
+
+pre.gaf-code,
+pre:has(> .gaf-code) {
     margin-top: 0;
     margin-bottom: 0;
 }
 
 div.chatinfo .gaf-code,
-.gaf-code pre {
+pre > .gaf-code,
+.gaf-code pre,
+.gaf-code code {
     margin: 0;
     padding: 0;
     border: 0;
@@ -530,6 +541,26 @@ div.chatinfo .text,
     display: inline;
 }
 
+.gaf-code .gaf-code-str {
+    color: #8abeb7;
+    display: inline;
+}
+
+.gaf-code .gaf-code-num {
+    color: #de935f;
+    display: inline;
+}
+
+.gaf-code .gaf-code-attr {
+    color: #b294bb;
+    display: inline;
+}
+
+.gaf-code .gaf-code-fn {
+    color: #81a2be;
+    display: inline;
+}
+
 div.chatinfo .gaf-code .trip,
 div.chatinfo .gaf-code .nickname,
 .gaf-code .trip,
@@ -537,6 +568,7 @@ div.chatinfo .gaf-code .nickname,
     display: inline;
 }
 
+/* ---- Input Fields (.gaf-field / .gafinput / input.gaf) ------------------ */
 .gaf-field {
     --gaf-input-border: 2px;
     --gaf-input-pad-x: 20px;
@@ -746,12 +778,15 @@ div.sidenavimage {
 
     div.chatinfo,
     .gaf-code,
-    .side {
+    pre:has(> .gaf-code),
+    /* ---- Section Headers & Side Accent (.side / .side-title) ----------------- */
+.side {
         margin-left: 30px;
         margin-right: 30px;
     }
 
-    .gaf-field {
+    /* ---- Input Fields (.gaf-field / .gafinput / input.gaf) ------------------ */
+.gaf-field {
         width: 70%;
     }
 
@@ -785,7 +820,9 @@ div.sidenavimage {
 
     div.chatinfo,
     .gaf-code,
-    .side {
+    pre:has(> .gaf-code),
+    /* ---- Section Headers & Side Accent (.side / .side-title) ----------------- */
+.side {
         margin-left: 100px;
         margin-right: 100px;
     }
@@ -819,7 +856,8 @@ div.sidenavimage {
         margin-left: 250px;
     }
 
-    .gaf-field {
+    /* ---- Input Fields (.gaf-field / .gafinput / input.gaf) ------------------ */
+.gaf-field {
         width: 50%;
     }
 
