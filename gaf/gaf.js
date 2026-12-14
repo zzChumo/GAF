@@ -2275,6 +2275,7 @@
     };
 
     global.GAF = GAF;
+    global.gaf = GAF;
     global.gafVersion = 'GS App Frame by zzChumo,Version ' + VERSION;
     global.openNav = openNav;
     global.closeNav = closeNav;
