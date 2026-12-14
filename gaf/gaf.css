@@ -474,7 +474,8 @@ a.floaticon {
 }
 
 div.chatinfo,
-.gaf-code {
+.gaf-code,
+pre:has(> .gaf-code) {
     border: #555 solid 2px;
     border-radius: 15px;
     background: #222;
@@ -487,6 +488,7 @@ div.chatinfo,
 
 .gaf-code,
 .gaf-code pre,
+.gaf-code code,
 div.chatinfo .gaf-code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     line-height: 1.6;
@@ -494,13 +496,20 @@ div.chatinfo .gaf-code {
     color: #a6a28c;
 }
 
-pre.gaf-code {
+code.gaf-code {
+    display: block;
+}
+
+pre.gaf-code,
+pre:has(> .gaf-code) {
     margin-top: 0;
     margin-bottom: 0;
 }
 
 div.chatinfo .gaf-code,
-.gaf-code pre {
+pre > .gaf-code,
+.gaf-code pre,
+.gaf-code code {
     margin: 0;
     padding: 0;
     border: 0;
@@ -527,6 +536,26 @@ div.chatinfo .text,
 .gaf-code .text,
 .gaf-code .gaf-code-val {
     color: #a6a28c;
+    display: inline;
+}
+
+.gaf-code .gaf-code-str {
+    color: #8abeb7;
+    display: inline;
+}
+
+.gaf-code .gaf-code-num {
+    color: #de935f;
+    display: inline;
+}
+
+.gaf-code .gaf-code-attr {
+    color: #b294bb;
+    display: inline;
+}
+
+.gaf-code .gaf-code-fn {
+    color: #81a2be;
     display: inline;
 }
 
@@ -746,6 +775,7 @@ div.sidenavimage {
 
     div.chatinfo,
     .gaf-code,
+    pre:has(> .gaf-code),
     .side {
         margin-left: 30px;
         margin-right: 30px;
@@ -785,6 +815,7 @@ div.sidenavimage {
 
     div.chatinfo,
     .gaf-code,
+    pre:has(> .gaf-code),
     .side {
         margin-left: 100px;
         margin-right: 100px;
