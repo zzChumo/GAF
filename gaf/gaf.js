@@ -11,6 +11,7 @@
     var currentAlert = null;
     var alertSeq = 0;
     var backdropSeq = 0;
+    var inputSeq = 0;
     var openBackdrops = [];
     var pendingBackdrops = [];
     var activeAlertEntries = [];
@@ -32,6 +33,7 @@
     var pendingBottomBars = [];
     var pendingSideNavs = [];
     var pendingCodeBlocks = [];
+    var pendingInputs = [];
     var pendingBottomHidden = [];
     var pendingBottomActive = null;
     var pendingSideActive = null;
@@ -778,6 +780,15 @@
         if (options.codeBlocks && options.codeBlocks.length) {
             for (var j = 0; j < options.codeBlocks.length; j++) {
                 codeBlock(options.codeBlocks[j]);
+            }
+        }
+        if (options.input || options.gafInput) {
+            gafInput(options.input || options.gafInput);
+        }
+        var inputList = options.inputs || options.gafInputs;
+        if (inputList && inputList.length) {
+            for (var k = 0; k < inputList.length; k++) {
+                gafInput(inputList[k]);
             }
         }
         return GAF;
@@ -2270,17 +2281,8 @@
             });
         }
 
-        if (!targetEl && spec.mount !== false && spec.container !== false) {
-            var parent = spec.container;
-            if (typeof parent === 'string') parent = doc.querySelector(parent);
-            if (!parent) parent = doc.body;
-            if (parent) {
-                if (spec.prepend && parent.firstChild) {
-                    parent.insertBefore(root, parent.firstChild);
-                } else {
-                    parent.appendChild(root);
-                }
-            }
+        if (!targetEl) {
+            appendNodeToContainer(doc, root, spec);
         }
 
         controller.el = root;
@@ -2359,12 +2361,7 @@
             }
         };
 
-        var needsReady = (spec.mount !== false && spec.container !== false) &&
-            (!doc.body ||
-                (typeof spec.container === 'string' && doc.readyState === 'loading') ||
-                (typeof (spec.target || spec.replace) === 'string' && doc.readyState === 'loading'));
-
-        if (needsReady) {
+        if (needsDomReadyForSpec(doc, spec)) {
             pendingCodeBlocks.push({ spec: spec, controller: controller });
         } else {
             mountCodeBlock(spec, controller);
@@ -2372,10 +2369,228 @@
         return controller;
     }
 
+    function needsDomReadyForSpec(doc, spec) {
+        if (spec.mount === false || spec.container === false) return false;
+        if (!doc.body) return true;
+        return doc.readyState === 'loading' &&
+            (typeof spec.container === 'string' || typeof (spec.target || spec.replace) === 'string');
+    }
+
+    function appendNodeToContainer(doc, node, spec) {
+        if (spec.mount === false || spec.container === false) return;
+        var parent = spec.container;
+        if (typeof parent === 'string') parent = doc.querySelector(parent);
+        if (!parent) parent = doc.body;
+        if (!parent) return;
+        if (spec.prepend && parent.firstChild) {
+            parent.insertBefore(node, parent.firstChild);
+        } else {
+            parent.appendChild(node);
+        }
+    }
+
     function flushPendingCodeBlocks() {
         while (pendingCodeBlocks.length) {
             var entry = pendingCodeBlocks.shift();
             mountCodeBlock(entry.spec, entry.controller);
+        }
+    }
+
+    /* ---- Inputs (.gaf-field / .gafinput / input.gaf) ---------------------- */
+    function normalizeInputSpec(optionsOrLabel) {
+        if (typeof optionsOrLabel === 'string') {
+            return { label: optionsOrLabel };
+        }
+        return optionsOrLabel || {};
+    }
+
+    function createInputLabel(doc, inputId, text, spec) {
+        var labelEl = doc.createElement('label');
+        labelEl.className = spec.labelClassName ? ('gafinput ' + spec.labelClassName) : 'gafinput';
+        if (spec.labelId) labelEl.id = spec.labelId;
+        labelEl.setAttribute('for', inputId);
+        labelEl.textContent = text;
+        return labelEl;
+    }
+
+    function mountInput(spec, controller) {
+        var doc = global.document;
+        if (!doc) return;
+
+        var targetEl = spec.target || spec.replace;
+        if (typeof targetEl === 'string') targetEl = doc.querySelector(targetEl);
+
+        var field;
+        if (targetEl && targetEl.nodeType === 1) {
+            if (targetEl.tagName === 'DIV') {
+                field = targetEl;
+                while (field.firstChild) field.removeChild(field.firstChild);
+            } else {
+                field = doc.createElement('div');
+                if (targetEl.parentNode) targetEl.parentNode.replaceChild(field, targetEl);
+            }
+        } else {
+            field = doc.createElement('div');
+        }
+
+        var extraFieldCls = spec.fieldClassName || spec.wrapperClassName;
+        field.className = extraFieldCls ? ('gaf-field ' + extraFieldCls) : 'gaf-field';
+        if (spec.fieldId) field.id = spec.fieldId;
+
+        var inputId = spec.id || ('gaf-input-' + (++inputSeq));
+        var inputEl = doc.createElement('input');
+        inputEl.id = inputId;
+        inputEl.className = spec.className ? ('gaf ' + spec.className) : 'gaf';
+        inputEl.type = spec.type || 'text';
+        if (spec.name) inputEl.name = spec.name;
+        if (spec.placeholder !== undefined && spec.placeholder !== null) {
+            inputEl.placeholder = String(spec.placeholder);
+        }
+        if (spec.value !== undefined && spec.value !== null) {
+            inputEl.value = String(spec.value);
+        }
+        if (spec.disabled) inputEl.disabled = true;
+        if (spec.readOnly || spec.readonly) inputEl.readOnly = true;
+        if (spec.required) inputEl.required = true;
+        if (spec.maxLength !== undefined) inputEl.maxLength = spec.maxLength;
+        if (spec.autocomplete !== undefined) inputEl.autocomplete = spec.autocomplete;
+        if (spec.ariaLabel) inputEl.setAttribute('aria-label', spec.ariaLabel);
+
+        var labelEl = null;
+        if (spec.label !== false && (spec.label !== undefined || spec.title !== undefined)) {
+            var labelText = spec.label !== undefined ? String(spec.label) : String(spec.title);
+            labelEl = createInputLabel(doc, inputId, labelText, spec);
+            field.appendChild(labelEl);
+        }
+        field.appendChild(inputEl);
+
+        if (typeof spec.onInput === 'function') {
+            inputEl.addEventListener('input', function (ev) {
+                spec.onInput.call(inputEl, inputEl.value, ev);
+            });
+        }
+        if (typeof spec.onChange === 'function') {
+            inputEl.addEventListener('change', function (ev) {
+                spec.onChange.call(inputEl, inputEl.value, ev);
+            });
+        }
+        if (typeof spec.onFocus === 'function') {
+            inputEl.addEventListener('focus', function (ev) {
+                spec.onFocus.call(inputEl, ev);
+            });
+        }
+        if (typeof spec.onBlur === 'function') {
+            inputEl.addEventListener('blur', function (ev) {
+                spec.onBlur.call(inputEl, ev);
+            });
+        }
+        if (typeof spec.onKeyDown === 'function' || typeof spec.onEnter === 'function') {
+            inputEl.addEventListener('keydown', function (ev) {
+                if (typeof spec.onKeyDown === 'function') {
+                    spec.onKeyDown.call(inputEl, ev);
+                }
+                if ((ev.key === 'Enter' || ev.keyCode === 13) && typeof spec.onEnter === 'function') {
+                    spec.onEnter.call(inputEl, inputEl.value, ev);
+                }
+            });
+        }
+
+        if (!targetEl) {
+            appendNodeToContainer(doc, field, spec);
+        }
+
+        controller.el = field;
+        controller.fieldEl = field;
+        controller.labelEl = labelEl;
+        controller.inputEl = inputEl;
+    }
+
+    function gafInput(optionsOrLabel) {
+        var spec = normalizeInputSpec(optionsOrLabel);
+        var doc = global.document;
+        if (!doc) return null;
+
+        var controller = {
+            el: null,
+            fieldEl: null,
+            labelEl: null,
+            inputEl: null,
+            getValue: function () {
+                if (!controller.inputEl) {
+                    return spec.value !== undefined && spec.value !== null ? String(spec.value) : '';
+                }
+                return controller.inputEl.value;
+            },
+            setValue: function (val) {
+                var str = val === undefined || val === null ? '' : String(val);
+                if (!controller.inputEl) {
+                    spec.value = str;
+                    return controller;
+                }
+                controller.inputEl.value = str;
+                return controller;
+            },
+            setLabel: function (text) {
+                var str = text === undefined || text === null ? '' : String(text);
+                if (!controller.inputEl) {
+                    spec.label = str;
+                    return controller;
+                }
+                if (!controller.labelEl) {
+                    controller.labelEl = createInputLabel(doc, controller.inputEl.id, str, spec);
+                    controller.fieldEl.insertBefore(controller.labelEl, controller.inputEl);
+                } else {
+                    controller.labelEl.textContent = str;
+                }
+                return controller;
+            },
+            setPlaceholder: function (text) {
+                var str = text === undefined || text === null ? '' : String(text);
+                if (!controller.inputEl) {
+                    spec.placeholder = str;
+                    return controller;
+                }
+                controller.inputEl.placeholder = str;
+                return controller;
+            },
+            setDisabled: function (disabled) {
+                var flag = Boolean(disabled);
+                if (!controller.inputEl) {
+                    spec.disabled = flag;
+                    return controller;
+                }
+                controller.inputEl.disabled = flag;
+                return controller;
+            },
+            focus: function () {
+                if (controller.inputEl && typeof controller.inputEl.focus === 'function') {
+                    controller.inputEl.focus();
+                }
+                return controller;
+            },
+            remove: function () {
+                if (controller.el && controller.el.parentNode) {
+                    controller.el.parentNode.removeChild(controller.el);
+                }
+                controller.el = null;
+                controller.fieldEl = null;
+                controller.labelEl = null;
+                controller.inputEl = null;
+            }
+        };
+
+        if (needsDomReadyForSpec(doc, spec)) {
+            pendingInputs.push({ spec: spec, controller: controller });
+        } else {
+            mountInput(spec, controller);
+        }
+        return controller;
+    }
+
+    function flushPendingInputs() {
+        while (pendingInputs.length) {
+            var entry = pendingInputs.shift();
+            mountInput(entry.spec, entry.controller);
         }
     }
 
@@ -2412,6 +2627,7 @@
             flushPendingBottomHidden();
             initExistingBottomBars();
             flushPendingCodeBlocks();
+            flushPendingInputs();
             highlightCode();
             observeCodeBlocks();
         });
@@ -2427,6 +2643,7 @@
         flushPendingBottomHidden();
         initExistingBottomBars();
         flushPendingCodeBlocks();
+        flushPendingInputs();
         highlightCode();
         observeCodeBlocks();
     }
@@ -2451,6 +2668,8 @@
         escapeHtml: escapeHtml,
         highlightCode: highlightCode,
         codeBlock: codeBlock,
+        input: gafInput,
+        gafInput: gafInput,
         alert: alert,
         alertOpen: alertOpen,
         alertClose: alertClose,

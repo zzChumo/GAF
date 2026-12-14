@@ -165,6 +165,22 @@ GAF.highlightCode(); // 或手动触发扫描所有 [gaf-code-classic="false"]
 <span class="nickname">GAF.init</span>(<span class="text">{ pinnedNav: true, stickyTopbar: '#topul' }</span>);</pre>
 ```
 
+## 输入框组件（`GAF.input` / `GAF.gafInput`）
+
+除沿用原生 `.gaf-field` + `.gafinput` + `input.gaf` HTML 标记外，支持通过 JS 声明创建并控制浮动标签输入框（支持 `GAF.init({ inputs: [...] })` 与 `<head>` 延迟挂载）：
+
+```js
+var field = GAF.gafInput({
+    container: '#form',
+    id: 'demo-input',
+    label: 'Textarea',
+    placeholder: 'Type something...',
+    onEnter: function (value) { /* 按下回车时触发 */ }
+});
+field.getValue();
+field.setValue('Hello');
+```
+
 ## 顶栏标题与图标对齐
 
 标题与图标**不依赖单一已固定的像素偏移**对齐，由浏览器根据字体度量自行计算：
