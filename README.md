@@ -140,14 +140,20 @@ GAF.init({ pinnedNav: true, stickyTopbar: '#topul' });
 </pre>
 ```
 
-亦可通过 JS 声明或动态更新：
+亦可通过 JS 声明或动态更新（亦支持在 `GAF.init({ codeBlocks: [...] })` 中声明，以及 `target` / `replace`、`lines`、`wrap`、`ripple`、`classic`、`tokens` 等配置）：
 
 ```js
-GAF.codeBlock({
-    container: '#docs',
-    lang: 'html',
-    code: '<script src="https://zzcm.fun/gaf.min.js"></script>'
+var blk = GAF.codeBlock({
+    container: '#docs', // 省略则挂载到 body；支持在 <head> 中延迟挂载
+    wrap: true,         // 可选：外层包一层 .chatinfo 容器
+    ripple: true,       // 可选：点击水波纹反馈
+    lang: 'html',       // 可选：html | css | js | plain（默认自动识别）
+    lines: [
+        '<!-- GAF 核心 -->',
+        '<script src="https://zzcm.fun/gaf.min.js"></script>'
+    ]
 });
+blk.setCode('GAF.init({ pinnedNav: true });', 'js');
 GAF.highlightCode(); // 或手动触发扫描所有 [gaf-code-classic="false"]
 ```
 

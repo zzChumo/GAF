@@ -31,6 +31,7 @@
     var pendingTopBars = [];
     var pendingBottomBars = [];
     var pendingSideNavs = [];
+    var pendingCodeBlocks = [];
     var pendingBottomHidden = [];
     var pendingBottomActive = null;
     var pendingSideActive = null;
@@ -769,6 +770,14 @@
         if (options.backdrops && options.backdrops.length) {
             for (var i = 0; i < options.backdrops.length; i++) {
                 backdrop(options.backdrops[i]);
+            }
+        }
+        if (options.codeBlock) {
+            codeBlock(options.codeBlock);
+        }
+        if (options.codeBlocks && options.codeBlocks.length) {
+            for (var j = 0; j < options.codeBlocks.length; j++) {
+                codeBlock(options.codeBlocks[j]);
             }
         }
         return GAF;
@@ -2155,40 +2164,219 @@
         });
     }
 
-    function codeBlock(optionsOrCode) {
-        var spec = typeof optionsOrCode === 'string' ? { code: optionsOrCode } : (optionsOrCode || {});
+    var TOKEN_TYPE_CLASS = {
+        comment: 'trip gaf-code-comment',
+        trip: 'trip gaf-code-comment',
+        key: 'nickname gaf-code-key',
+        keyword: 'nickname gaf-code-key',
+        nickname: 'nickname gaf-code-key',
+        str: 'gaf-code-str',
+        string: 'gaf-code-str',
+        num: 'gaf-code-num',
+        number: 'gaf-code-num',
+        attr: 'gaf-code-attr',
+        fn: 'gaf-code-fn',
+        val: 'text gaf-code-val',
+        text: 'text gaf-code-val'
+    };
+
+    function normalizeCodeBlockSpec(optionsOrCode) {
+        if (typeof optionsOrCode === 'string') {
+            return { code: optionsOrCode };
+        }
+        if (Array.isArray(optionsOrCode)) {
+            return { code: optionsOrCode.join('\n') };
+        }
+        var spec = optionsOrCode || {};
+        if (Array.isArray(spec.lines) && spec.code === undefined) {
+            spec = Object.assign({}, spec, { code: spec.lines.join('\n') });
+        }
+        return spec;
+    }
+
+    function applyExplicitTokens(doc, container, rawTokens) {
+        var tokens = [];
+        for (var i = 0; i < rawTokens.length; i++) {
+            var item = rawTokens[i];
+            if (typeof item === 'string') {
+                pushCodeToken(tokens, '', item);
+            } else if (Array.isArray(item)) {
+                pushCodeToken(tokens, TOKEN_TYPE_CLASS[item[0]] || item[0] || '', String(item[1] || ''));
+            } else if (item) {
+                var cls = item.className || TOKEN_TYPE_CLASS[item.type] || '';
+                pushCodeToken(tokens, cls, String(item.text !== undefined ? item.text : (item.value || '')));
+            }
+        }
+        renderCodeTokens(doc, container, tokens);
+        container._gafCodeSource = container.textContent;
+        container._gafCodeRendered = true;
+    }
+
+    function mountCodeBlock(spec, controller) {
         var doc = global.document;
-        if (!doc) return null;
-        var pre = doc.createElement('pre');
+        if (!doc) return;
+
+        var targetEl = spec.target || spec.replace;
+        if (typeof targetEl === 'string') targetEl = doc.querySelector(targetEl);
+
+        var root;
+        var pre;
+        if (targetEl && targetEl.nodeType === 1) {
+            if (spec.wrap) {
+                root = targetEl.tagName === 'DIV' ? targetEl : doc.createElement('div');
+                root.className = spec.wrapClassName ? ('chatinfo ' + spec.wrapClassName) : 'chatinfo';
+                if (spec.id) root.id = spec.id;
+                while (root.firstChild) root.removeChild(root.firstChild);
+                pre = doc.createElement('pre');
+                root.appendChild(pre);
+                if (root !== targetEl && targetEl.parentNode) {
+                    targetEl.parentNode.replaceChild(root, targetEl);
+                }
+            } else if (targetEl.tagName === 'PRE' || targetEl.tagName === 'CODE') {
+                pre = targetEl;
+                root = pre;
+            } else {
+                pre = doc.createElement('pre');
+                root = pre;
+                if (targetEl.parentNode) targetEl.parentNode.replaceChild(pre, targetEl);
+            }
+        } else {
+            pre = doc.createElement('pre');
+            root = pre;
+            if (spec.wrap) {
+                var wrap = doc.createElement('div');
+                wrap.className = spec.wrapClassName ? ('chatinfo ' + spec.wrapClassName) : 'chatinfo';
+                if (spec.id) wrap.id = spec.id;
+                wrap.appendChild(pre);
+                root = wrap;
+            }
+        }
+
         pre.className = spec.className ? ('gaf-code ' + spec.className) : 'gaf-code';
         if (spec.id && !spec.wrap) pre.id = spec.id;
-        pre.setAttribute('gaf-code-classic', 'false');
-        if (spec.lang) pre.setAttribute('data-lang', spec.lang);
-
-        var root = pre;
-        if (spec.wrap) {
-            var wrap = doc.createElement('div');
-            wrap.className = 'chatinfo';
-            if (spec.id) wrap.id = spec.id;
-            wrap.appendChild(pre);
-            root = wrap;
+        if (spec.classic) {
+            pre.setAttribute('gaf-code-classic', 'true');
+        } else {
+            pre.setAttribute('gaf-code-classic', 'false');
+        }
+        if (spec.lang) {
+            pre.setAttribute('data-lang', spec.lang);
         }
 
-        if (spec.container) {
-            var parent = typeof spec.container === 'string' ? doc.querySelector(spec.container) : spec.container;
-            if (parent) parent.appendChild(root);
+        if (spec.ripple && !root._gafCodeRippleBound) {
+            root._gafCodeRippleBound = true;
+            root.addEventListener('pointerdown', function (ev) {
+                if (typeof global.ripplet === 'function') global.ripplet(ev);
+            });
         }
 
-        var raw = spec.code !== undefined ? spec.code : (spec.text || '');
-        highlightCodeElement(pre, { code: raw, lang: spec.lang, force: true });
+        if (!targetEl && spec.mount !== false && spec.container !== false) {
+            var parent = spec.container;
+            if (typeof parent === 'string') parent = doc.querySelector(parent);
+            if (!parent) parent = doc.body;
+            if (parent) {
+                if (spec.prepend && parent.firstChild) {
+                    parent.insertBefore(root, parent.firstChild);
+                } else {
+                    parent.appendChild(root);
+                }
+            }
+        }
 
-        return {
-            el: root,
-            codeEl: pre,
+        controller.el = root;
+        controller.codeEl = pre;
+
+        if (Array.isArray(spec.tokens)) {
+            applyExplicitTokens(doc, pre, spec.tokens);
+        } else {
+            var raw = spec.code !== undefined ? spec.code : (spec.text !== undefined ? spec.text : '');
+            if (spec.classic) {
+                pre.textContent = normalizeCodeSource(raw);
+                pre._gafCodeSource = pre.textContent;
+                pre._gafCodeRendered = false;
+            } else {
+                highlightCodeElement(pre, { code: raw, lang: spec.lang, force: true });
+            }
+        }
+    }
+
+    function codeBlock(optionsOrCode) {
+        var spec = normalizeCodeBlockSpec(optionsOrCode);
+        var doc = global.document;
+        if (!doc) return null;
+
+        var controller = {
+            el: null,
+            codeEl: null,
             setCode: function (nextCode, lang) {
-                highlightCodeElement(pre, { code: nextCode, lang: lang || spec.lang, force: true });
+                var nextRaw = Array.isArray(nextCode) ? nextCode.join('\n') : nextCode;
+                if (!controller.codeEl) {
+                    spec.code = nextRaw;
+                    if (lang !== undefined) spec.lang = lang;
+                    return controller;
+                }
+                if (lang !== undefined) {
+                    controller.codeEl.setAttribute('data-lang', lang);
+                }
+                if (spec.classic) {
+                    controller.codeEl.textContent = normalizeCodeSource(nextRaw);
+                    controller.codeEl._gafCodeSource = controller.codeEl.textContent;
+                } else {
+                    highlightCodeElement(controller.codeEl, {
+                        code: nextRaw,
+                        lang: lang || spec.lang,
+                        force: true
+                    });
+                }
+                return controller;
+            },
+            getCode: function () {
+                if (!controller.codeEl) {
+                    return spec.code !== undefined ? String(spec.code) : (spec.text || '');
+                }
+                return controller.codeEl.textContent;
+            },
+            setLang: function (lang) {
+                spec.lang = lang;
+                if (!controller.codeEl) return controller;
+                if (lang) controller.codeEl.setAttribute('data-lang', lang);
+                else controller.codeEl.removeAttribute('data-lang');
+                if (!spec.classic) {
+                    highlightCodeElement(controller.codeEl, {
+                        code: controller.codeEl.textContent,
+                        lang: lang,
+                        force: true
+                    });
+                }
+                return controller;
+            },
+            remove: function () {
+                if (controller.el && controller.el.parentNode) {
+                    controller.el.parentNode.removeChild(controller.el);
+                }
+                controller.el = null;
+                controller.codeEl = null;
             }
         };
+
+        var needsReady = (spec.mount !== false && spec.container !== false) &&
+            (!doc.body ||
+                (typeof spec.container === 'string' && doc.readyState === 'loading') ||
+                (typeof (spec.target || spec.replace) === 'string' && doc.readyState === 'loading'));
+
+        if (needsReady) {
+            pendingCodeBlocks.push({ spec: spec, controller: controller });
+        } else {
+            mountCodeBlock(spec, controller);
+        }
+        return controller;
+    }
+
+    function flushPendingCodeBlocks() {
+        while (pendingCodeBlocks.length) {
+            var entry = pendingCodeBlocks.shift();
+            mountCodeBlock(entry.spec, entry.controller);
+        }
     }
 
     function aHref(url) {
@@ -2223,6 +2411,7 @@
             flushPendingBottomBars();
             flushPendingBottomHidden();
             initExistingBottomBars();
+            flushPendingCodeBlocks();
             highlightCode();
             observeCodeBlocks();
         });
@@ -2237,6 +2426,7 @@
         flushPendingBottomBars();
         flushPendingBottomHidden();
         initExistingBottomBars();
+        flushPendingCodeBlocks();
         highlightCode();
         observeCodeBlocks();
     }
