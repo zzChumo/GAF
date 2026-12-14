@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Features
 
+- **gaf**: Add JS-declared GAF.sideNav sidebar API ([`c7beb1d2`](https://github.com/zzChumo/GAF/commit/c7beb1d272fcec45fddd48637bc915a73fbbb19f))
 - **gaf**: Add standardized .gaf-code code block component ([`388c10df`](https://github.com/zzChumo/GAF/commit/388c10dfe4b097b642fd45de004f73b87e9d9df6))
 
 ### Bug Fixes
