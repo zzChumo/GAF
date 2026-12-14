@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Features
 
+- **gaf**: Expose global gaf alias for gaf.version ([`b14d1035`](https://github.com/zzChumo/GAF/commit/b14d1035390de48e515bb58ca7e22f4935c28a31))
 - **gaf**: Add auto syntax highlighting and XSS-safe escaping for gaf-code-classic=false ([`e903bcc1`](https://github.com/zzChumo/GAF/commit/e903bcc1e792fee19189ab4b52aa272338ef3f84))
 
 ## [3.13-1.00] - 2026-12-14
