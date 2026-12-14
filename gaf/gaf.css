@@ -627,6 +627,7 @@ input.gaf {
 }
 
 .sidenav a:hover,
+.sidenav a.gaf-side-active,
 .offcanvas a:focus {
     color: #0ca;
     background: #d5f6f1;
@@ -932,7 +933,8 @@ div.sidenavimage {
         color: #eee;
     }
 
-    .sidenav a:hover {
+    .sidenav a:hover,
+    .sidenav a.gaf-side-active {
         background: #d5f6f155;
         color: #11ffdd;
     }

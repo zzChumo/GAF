@@ -28,11 +28,22 @@
 </script>
 ```
 
-#### 顶栏（`#topul` / `ul.top`）与底栏（`ul.bottom`）
+#### 侧边栏（`#mySidenav` / `.sidenav`）、顶栏（`#topul` / `ul.top`）与底栏（`ul.bottom`）
 
-GAF 核心内置固定顶栏与底栏样式，除保留原生 HTML 写法兼容外，均支持通过 JS 声明（顶栏侧边栏按钮为可选声明项，未声明时仅显示标题）；底栏还可在任意屏幕模式下隐藏或恢复指定图标选项：
+GAF 核心内置侧边栏、固定顶栏与底栏样式，除保留原生 HTML 写法兼容外，均支持通过 JS 声明（顶栏侧边栏按钮为可选声明项，未声明时仅显示标题）；底栏还可在任意屏幕模式下隐藏或恢复指定图标选项：
 
 ```js
+GAF.sideNav({
+    id: 'mySidenav', // 可选
+    image: 'Demo.png', // 可选：字符串或 { src, alt, width, rounded }
+    title: 'Demo',
+    items: [
+        { id: 'home-side', icon: 'home', text: 'Home', active: true },
+        { id: 'about-side', icon: 'info', text: 'About', onClick: showAbout }
+    ]
+});
+GAF.setSideActiveItem('#home-side'); // 切换侧边栏激活项高亮
+
 GAF.topBar({
     id: 'topul', // 可选
     title: 'Demo',

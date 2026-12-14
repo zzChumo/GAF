@@ -27,8 +27,11 @@
     var bottomBarBound = false;
     var pendingTopBars = [];
     var pendingBottomBars = [];
+    var pendingSideNavs = [];
     var pendingBottomHidden = [];
     var pendingBottomActive = null;
+    var pendingSideActive = null;
+    var activeNavId = 'mySidenav';
 
     function byId(id) {
         return global.document.getElementById(id);
@@ -117,8 +120,14 @@
         fadeTimers[key] = nextFrame(step);
     }
 
+    function getSideNavEl(id) {
+        var doc = global.document;
+        if (!doc) return null;
+        return byId(id || activeNavId || 'mySidenav') || doc.querySelector('.sidenav');
+    }
+
     function isNavOpen() {
-        var nav = byId('mySidenav');
+        var nav = getSideNavEl();
         if (!nav) return false;
         if (config.pinnedNav && global.document.documentElement.clientWidth > 800) {
             return false;
@@ -148,7 +157,7 @@
     }
 
     function openNav() {
-        var nav = byId('mySidenav');
+        var nav = getSideNavEl();
         navDrawerOpen = true;
         getNavBackdrop().open();
         if (nav) {
@@ -157,7 +166,7 @@
     }
 
     function closeNav() {
-        var nav = byId('mySidenav');
+        var nav = getSideNavEl();
         navDrawerOpen = false;
         if (nav) {
             nav.style.left = '-260px';
@@ -170,6 +179,15 @@
                 if (ground && !navDrawerOpen) ground.style.display = 'none';
             });
         }
+    }
+
+    function toggleNav() {
+        if (isNavOpen()) {
+            closeNav();
+            return false;
+        }
+        openNav();
+        return true;
     }
 
     /* ---- Backdrops (unlimited JS-declared instances) ------------------------
@@ -730,6 +748,9 @@
         }
         bindVisibility();
         bindStickyTopbar();
+        if (options.sideNav) {
+            sideNav(options.sideNav);
+        }
         if (options.topBar) {
             topBar(options.topBar);
         }
@@ -1111,6 +1132,314 @@
         }
     }
 
+    function normalizeSideNavSpec(optionsOrItems) {
+        if (Array.isArray(optionsOrItems)) {
+            return { items: optionsOrItems };
+        }
+        return optionsOrItems || {};
+    }
+
+    function makeSideImage(doc, spec) {
+        var imgSpec = typeof spec === 'string' ? { src: spec } : (spec || {});
+        var wrap = doc.createElement('div');
+        wrap.className = imgSpec.className ? ('sidenavimage ' + imgSpec.className) : 'sidenavimage';
+        var img = doc.createElement('img');
+        img.src = imgSpec.src || '';
+        img.alt = imgSpec.alt !== undefined ? imgSpec.alt : 'icon';
+        if (imgSpec.width !== false) {
+            img.setAttribute('width', imgSpec.width || '40%');
+        }
+        if (imgSpec.imgClassName) img.className = imgSpec.imgClassName;
+        if (imgSpec.rounded) img.style.borderRadius = '500px';
+        wrap.appendChild(img);
+        return wrap;
+    }
+
+    function makeSideTitle(doc, spec) {
+        var titleSpec = typeof spec === 'string' ? { text: spec } : (spec || {});
+        var el = doc.createElement('a');
+        el.className = titleSpec.className ? ('sidenav1 ' + titleSpec.className) : 'sidenav1';
+        if (titleSpec.id) el.id = titleSpec.id;
+        el.textContent = titleSpec.text !== undefined ? titleSpec.text : (titleSpec.title || '');
+        return el;
+    }
+
+    function makeSideNavItem(doc, spec, defaultCloseOnClick) {
+        var item = typeof spec === 'string'
+            ? (spec === '---' || spec === '<hr>'
+                ? { type: 'divider' }
+                : (spec === '<br>' ? { type: 'spacer' } : { text: spec }))
+            : (spec || {});
+
+        if (item.type === 'divider') {
+            return { el: doc.createElement('hr'), isAction: false };
+        }
+        if (item.type === 'spacer') {
+            return { el: doc.createElement('br'), isAction: false };
+        }
+        if (item.type === 'title') {
+            return { el: makeSideTitle(doc, item), isAction: false };
+        }
+        if (item.type === 'image' || item.type === 'header') {
+            return { el: makeSideImage(doc, item), isAction: false };
+        }
+
+        var link = doc.createElement('a');
+        if (item.id) link.id = item.id;
+        if (item.className) link.className = item.className;
+        if (item.active) {
+            link.classList.add('gaf-side-active');
+            link.setAttribute('aria-current', 'page');
+        }
+        if (item.href) {
+            link.setAttribute('href', item.href);
+        } else {
+            link.setAttribute('role', 'button');
+        }
+        if (item.title) link.title = item.title;
+        if (item.ariaLabel) link.setAttribute('aria-label', item.ariaLabel);
+
+        var label = item.text !== undefined ? item.text : (item.label || '');
+        if (item.icon) {
+            var iconEl = doc.createElement('div');
+            iconEl.className = 'material-icons';
+            iconEl.textContent = item.icon;
+            link.appendChild(iconEl);
+            if (label) {
+                link.appendChild(doc.createTextNode('\u00a0\u00a0' + label));
+            }
+        } else {
+            link.textContent = label;
+        }
+
+        if (item.ripple !== false) {
+            link.addEventListener('pointerdown', function (ev) {
+                if (typeof global.ripplet === 'function') global.ripplet(ev);
+            });
+        }
+        var handler = item.onClick || item.click || item.onclick;
+        var shouldClose = item.closeOnClick !== undefined ? Boolean(item.closeOnClick) : defaultCloseOnClick;
+        if (typeof handler === 'function' || shouldClose || !item.href) {
+            link.addEventListener('click', function (ev) {
+                if (!item.href) ev.preventDefault();
+                if (typeof handler === 'function') {
+                    handler.call(link, ev);
+                }
+                if (shouldClose) {
+                    closeNav();
+                }
+            });
+        }
+        return { el: link, isAction: true };
+    }
+
+    function getSideNavItems(nav) {
+        if (!nav) return [];
+        var list = nav.querySelectorAll('a:not(.closebtn):not(.sidenav1)');
+        return Array.prototype.slice.call(list);
+    }
+
+    function resolveSideNavItems(target) {
+        var doc = global.document;
+        if (!doc || target === null || target === undefined) return [];
+        if (target.nodeType === 1) return [target];
+        var nav = getSideNavEl();
+        if (typeof target === 'number') {
+            var items = getSideNavItems(nav);
+            return items[target] ? [items[target]] : [];
+        }
+        if (typeof target === 'string') {
+            var el = byId(target);
+            if (el) return [el];
+            if (nav) {
+                try {
+                    var scoped = nav.querySelectorAll(target);
+                    if (scoped.length) return Array.prototype.slice.call(scoped);
+                } catch (e) {}
+            }
+            try {
+                return Array.prototype.slice.call(doc.querySelectorAll(target));
+            } catch (e) {
+                return [];
+            }
+        }
+        if (typeof target.length === 'number') {
+            var out = [];
+            for (var i = 0; i < target.length; i++) {
+                out = out.concat(resolveSideNavItems(target[i]));
+            }
+            return out;
+        }
+        return [];
+    }
+
+    function activateSideElement(el) {
+        if (!el) return;
+        var nav = (el.closest ? el.closest('.sidenav') : null) || getSideNavEl();
+        var items = getSideNavItems(nav);
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.remove('gaf-side-active');
+            items[i].removeAttribute('aria-current');
+        }
+        el.classList.add('gaf-side-active');
+        el.setAttribute('aria-current', 'page');
+    }
+
+    function setSideActiveItem(target) {
+        if (target === false || target === null) {
+            pendingSideActive = target;
+            var items = getSideNavItems(getSideNavEl());
+            for (var i = 0; i < items.length; i++) {
+                items[i].classList.remove('gaf-side-active');
+                items[i].removeAttribute('aria-current');
+            }
+            return GAF;
+        }
+        var found = resolveSideNavItems(target);
+        if (!found.length) {
+            if (global.document && global.document.readyState === 'loading') {
+                pendingSideActive = target;
+            }
+            return GAF;
+        }
+        pendingSideActive = null;
+        activateSideElement(found[0]);
+        return GAF;
+    }
+
+    function mountSideNav(spec, controller) {
+        var doc = global.document;
+        if (!doc) return;
+        if (typeof spec.pinned === 'boolean') {
+            config.pinnedNav = spec.pinned;
+            doc.documentElement.classList.toggle('gaf-pinned-nav', config.pinnedNav);
+        }
+
+        var container = spec.container;
+        if (typeof container === 'string') container = doc.querySelector(container);
+        if (!container) container = doc.body;
+        if (!container) return;
+
+        var existing = spec.replace !== false ? container.querySelector('#mySidenav, .sidenav') : null;
+        var nav = existing || doc.createElement('div');
+        nav.className = spec.className ? ('sidenav ' + spec.className) : 'sidenav';
+        nav.id = spec.id || (existing && existing.id) || 'mySidenav';
+        activeNavId = nav.id;
+        while (nav.firstChild) nav.removeChild(nav.firstChild);
+
+        if (spec.closeButton !== false) {
+            var closeLink = doc.createElement('a');
+            closeLink.className = 'closebtn';
+            closeLink.setAttribute('role', 'button');
+            closeLink.textContent = '\u00d7';
+            closeLink.addEventListener('pointerdown', function (ev) {
+                if (typeof global.ripplet === 'function') global.ripplet(ev);
+            });
+            closeLink.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                closeNav();
+            });
+            nav.appendChild(closeLink);
+        }
+
+        if (spec.image) {
+            nav.appendChild(makeSideImage(doc, spec.image));
+        }
+        if (spec.title !== undefined && spec.title !== null) {
+            nav.appendChild(makeSideTitle(doc, spec.title));
+        }
+        if ((spec.image || (spec.title !== undefined && spec.title !== null)) && spec.divider !== false) {
+            nav.appendChild(doc.createElement('hr'));
+            nav.appendChild(doc.createElement('br'));
+        }
+
+        var rawItems = Array.isArray(spec.items) ? spec.items : [];
+        var builtLinks = [];
+        var declaredActive = null;
+        for (var i = 0; i < rawItems.length; i++) {
+            var built = makeSideNavItem(doc, rawItems[i], Boolean(spec.closeOnClick));
+            nav.appendChild(built.el);
+            if (built.isAction) {
+                builtLinks.push(built.el);
+                if (built.el.classList.contains('gaf-side-active')) {
+                    declaredActive = built.el;
+                }
+            }
+        }
+
+        if (!existing) {
+            if (spec.prepend !== false && container.firstChild) {
+                container.insertBefore(nav, container.firstChild);
+            } else {
+                container.appendChild(nav);
+            }
+        }
+
+        controller.el = nav;
+        controller.items = builtLinks;
+
+        if (declaredActive) {
+            activateSideElement(declaredActive);
+        } else if (spec.active !== undefined && spec.active !== false && spec.active !== null) {
+            if (typeof spec.active === 'number' && builtLinks[spec.active]) {
+                activateSideElement(builtLinks[spec.active]);
+            } else {
+                setSideActiveItem(spec.active);
+            }
+        } else if (pendingSideActive !== null && pendingSideActive !== false) {
+            var pending = pendingSideActive;
+            pendingSideActive = null;
+            setSideActiveItem(pending);
+        }
+    }
+
+    /* Declare or replace the side navigation drawer from JS while keeping
+       static HTML <#mySidenav> / <.sidenav> markup fully supported. */
+    function sideNav(optionsOrItems) {
+        var spec = normalizeSideNavSpec(optionsOrItems);
+        var controller = {
+            el: null,
+            items: [],
+            open: openNav,
+            close: closeNav,
+            toggle: toggleNav,
+            isOpen: isNavOpen,
+            setTitle: function (text) {
+                if (!controller.el) {
+                    spec.title = text;
+                    return controller;
+                }
+                var titleEl = controller.el.querySelector('a.sidenav1');
+                if (titleEl) titleEl.textContent = text;
+                return controller;
+            },
+            setActiveItem: function (target) {
+                return setSideActiveItem(target);
+            },
+            remove: function () {
+                if (controller.el && controller.el.parentNode) {
+                    controller.el.parentNode.removeChild(controller.el);
+                }
+                controller.el = null;
+                controller.items = [];
+            }
+        };
+
+        if (global.document && global.document.body && (typeof spec.container !== 'string' || global.document.readyState !== 'loading')) {
+            mountSideNav(spec, controller);
+        } else {
+            pendingSideNavs.push({ spec: spec, controller: controller });
+        }
+        return controller;
+    }
+
+    function flushPendingSideNavs() {
+        while (pendingSideNavs.length) {
+            var entry = pendingSideNavs.shift();
+            mountSideNav(entry.spec, entry.controller);
+        }
+    }
+
     function initExistingBottomBars() {
         var doc = global.document;
         if (!doc) return;
@@ -1259,6 +1588,7 @@
             bindBackdropAndJquery();
             observeAlerts();
             flushPendingBackdrops();
+            flushPendingSideNavs();
             flushPendingTopBars();
             flushPendingBottomBars();
             flushPendingBottomHidden();
@@ -1270,6 +1600,7 @@
         bindBackdropAndJquery();
         observeAlerts();
         flushPendingBackdrops();
+        flushPendingSideNavs();
         flushPendingTopBars();
         flushPendingBottomBars();
         flushPendingBottomHidden();
@@ -1281,7 +1612,10 @@
         init: init,
         openNav: openNav,
         closeNav: closeNav,
+        toggleNav: toggleNav,
         isNavOpen: isNavOpen,
+        sideNav: sideNav,
+        setSideActiveItem: setSideActiveItem,
         backdrop: backdrop,
         closeAllBackdrops: closeAllBackdrops,
         topBar: topBar,
@@ -1307,6 +1641,7 @@
     global.gafVersion = 'GS App Frame by zzChumo,Version ' + VERSION;
     global.openNav = openNav;
     global.closeNav = closeNav;
+    global.toggleNav = toggleNav;
     global.isNavOpen = isNavOpen;
     global.alert = alert;
     global.alertOpen = alertOpen;

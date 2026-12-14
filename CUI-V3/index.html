@@ -26,6 +26,7 @@
             <li class="top"><a class="top"><span>GS App Frame</span></a></li>
         </ul>
         -->
+        <!-- 原 HTML 侧边栏写法（已保留兼容，当前改用下方 JS 声明）：
         <div id="mySidenav" class="sidenav">
             <a onpointerdown="ripplet(arguments[0])" class="closebtn" onclick="closeNav()">&times;</a>
             <div class="sidenavimage"><img src="Demo.png" alt="icon" width="40%"></div>
@@ -34,8 +35,8 @@
             <br>
             <a onpointerdown="ripplet(arguments[0])" href="index.html"><div class="material-icons">home</div>&nbsp;&nbsp;首页</a>
             <a onpointerdown="ripplet(arguments[0])" id="about-side"><div class="material-icons">info</div>&nbsp;&nbsp;关于</a>
-            <!--这里是侧边栏内容-->
         </div>
+        -->
         <!-- 原 HTML 底栏写法（已保留兼容，当前改用下方 JS 声明）：
         <ul class="bottom">
             <li class="bottom">
@@ -89,6 +90,15 @@
                 GAF.alert({ title: '提示', text: '这是一个 GAF Alert 弹窗示例。' });
             }
 
+            GAF.sideNav({
+                image: 'Demo.png',
+                title: 'GS App Frame',
+                items: [
+                    { id: 'home-side', icon: 'home', text: '首页', href: 'index.html' },
+                    { id: 'about-side', icon: 'info', text: '关于', onClick: showAbout }
+                ]
+            });
+
             GAF.topBar({
                 title: 'GS App Frame',
                 actions: [
@@ -110,7 +120,6 @@
             syncWideFirstBottomItem();
             window.addEventListener('cui:viewportchange', syncWideFirstBottomItem);
 
-            document.getElementById('about-side').addEventListener('click', showAbout);
             document.getElementById('add-icon').addEventListener('click', showTip);
         </script>
     </body>
