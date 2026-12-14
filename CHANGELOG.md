@@ -7,7 +7,7 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
 Versions follow `<GAF version>-<CUI version>_<stage>`: `3.12-1.00_Alpha` is ChatUI 1.00
 on top of GS App Frame 3.12, alpha stage.
 
-## [Unreleased]
+## [3.15-1.01] - 2026-12-14
 
 ### Features
 
@@ -17,6 +17,10 @@ on top of GS App Frame 3.12, alpha stage.
 ### Refactoring
 
 - **gaf,cui**: Deduplicate DOM helpers, move CUI demo handlers out of core, and improve readability ([`b9b89600`](https://github.com/zzChumo/GAF/commit/b9b89600ee564de1fc3f7166f5a8d41d0d8474d7))
+
+### Miscellaneous
+
+- **release**: Bump GAF version to 3.15-1.01 ([`46c52a56`](https://github.com/zzChumo/GAF/commit/46c52a56ffc602ad6b0c205300d0847cc79f1f61))
 
 ## [3.14-1.00] - 2026-12-14
 
