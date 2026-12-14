@@ -7,6 +7,12 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
 Versions follow `<GAF version>-<CUI version>_<stage>`: `3.12-1.00_Alpha` is ChatUI 1.00
 on top of GS App Frame 3.12, alpha stage.
 
+## [Unreleased]
+
+### Features
+
+- **gaf**: Add auto syntax highlighting and XSS-safe escaping for gaf-code-classic=false ([`e903bcc1`](https://github.com/zzChumo/GAF/commit/e903bcc1e792fee19189ab4b52aa272338ef3f84))
+
 ## [3.13-1.00] - 2026-12-14
 
 ### Features
