@@ -1,11 +1,11 @@
 /* ==========================================================================
-   GS App Frame (GAF) V3.12 — Core Script
+   GS App Frame (GAF) V3.13 — Core Script
    WTFPL v2
    ========================================================================== */
 (function (global) {
     'use strict';
 
-    var VERSION = '3.12';
+    var VERSION = '3.13';
     var fadeTimers = {};
     var navDrawerOpen = false;
     var currentAlert = null;
