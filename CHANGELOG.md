@@ -7,7 +7,7 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
 Versions follow `<GAF version>-<CUI version>_<stage>`: `3.12-1.00_Alpha` is ChatUI 1.00
 on top of GS App Frame 3.12, alpha stage.
 
-## [Unreleased]
+## [3.16-1.01] - 2026-12-15
 
 ### Features
 
@@ -30,6 +30,10 @@ on top of GS App Frame 3.12, alpha stage.
 - Add two spacer lines below the sidebar items ([`aaf2419a`](https://github.com/zzChumo/GAF/commit/aaf2419a332ffd4d4234f4a55663efbb1acd8836))
 - Rewrite documentation page copy in written Chinese ([`b04b413f`](https://github.com/zzChumo/GAF/commit/b04b413fdd8635b8c0e452095876d05592309c75))
 - Add GAF component documentation page ([`4c3bca2b`](https://github.com/zzChumo/GAF/commit/4c3bca2b16dc43d876c0a73fc338990379a4936b))
+
+### Miscellaneous
+
+- **release**: Bump GAF version to 3.16-1.01 ([`797cb508`](https://github.com/zzChumo/GAF/commit/797cb5088bde20d18e250f4c62f5ab5630005a61))
 
 ## [3.15-1.01] - 2026-12-14
 
