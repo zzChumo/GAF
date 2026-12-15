@@ -16,6 +16,14 @@
         </script>
         <style>
             /* 仅用于文档页的排版布局，不定义新的组件。 */
+            /* 与 gaf.css 的侧边栏滚动规则保持一致，避免旧版样式缓存
+               导致文档页侧边栏内容被截断且无法滚动。 */
+            .sidenav {
+                box-sizing: border-box;
+                width: 250px;
+                overscroll-behavior: contain;
+            }
+
             .docs-main {
                 box-sizing: border-box;
                 max-width: 1120px;
