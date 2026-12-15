@@ -627,6 +627,7 @@ input.gaf {
     left: -260px;
     background-color: #f7f8f3;
     overflow: auto;
+    overscroll-behavior: contain;
     transition: 0.5s;
     padding-top: 60px;
     padding-right: 5px;
