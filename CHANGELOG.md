@@ -7,6 +7,12 @@ Generated from [Conventional Commits](https://www.conventionalcommits.org/) by
 Versions follow `<GAF version>-<CUI version>_<stage>`: `3.12-1.00_Alpha` is ChatUI 1.00
 on top of GS App Frame 3.12, alpha stage.
 
+## [Unreleased]
+
+### Documentation
+
+- Add GAF component documentation page ([`4c3bca2b`](https://github.com/zzChumo/GAF/commit/4c3bca2b16dc43d876c0a73fc338990379a4936b))
+
 ## [3.15-1.01] - 2026-12-14
 
 ### Features
