@@ -614,9 +614,13 @@ input.gaf {
 }
 
 /* ---- Side Navigation Drawer ---------------------------------------------- */
+/* Border-box keeps the 60px top padding inside the viewport height; with
+   content-box the scroll box grew 60px past the viewport and the last rows
+   could fall below the fold while overflow still reported no scroll. */
 .sidenav {
+    box-sizing: border-box;
     height: 100%;
-    width: 240px;
+    width: 250px;
     position: fixed;
     z-index: var(--gaf-z-sidenav);
     top: 0;
