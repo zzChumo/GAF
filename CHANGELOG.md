@@ -21,6 +21,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Documentation
 
+- Add two spacer lines below the sidebar items ([`aaf2419a`](https://github.com/zzChumo/GAF/commit/aaf2419a332ffd4d4234f4a55663efbb1acd8836))
 - Rewrite documentation page copy in written Chinese ([`b04b413f`](https://github.com/zzChumo/GAF/commit/b04b413fdd8635b8c0e452095876d05592309c75))
 - Add GAF component documentation page ([`4c3bca2b`](https://github.com/zzChumo/GAF/commit/4c3bca2b16dc43d876c0a73fc338990379a4936b))
 
