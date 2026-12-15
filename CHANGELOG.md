@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Bug Fixes
 
+- **gaf**: Contain wheel scrolling inside the sidebar ([`9ac83a34`](https://github.com/zzChumo/GAF/commit/9ac83a34d24137e81b64fff558c9ee0a19ef8249))
 - **gaf**: Keep sidenav scroll area inside the viewport ([`1e8f5846`](https://github.com/zzChumo/GAF/commit/1e8f58461ba314c20cb8c069d39ff8b069923283))
 
 ### Documentation
