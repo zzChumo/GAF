@@ -9,6 +9,10 @@ on top of GS App Frame 3.12, alpha stage.
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- **gaf**: Keep sidenav scroll area inside the viewport ([`1e8f5846`](https://github.com/zzChumo/GAF/commit/1e8f58461ba314c20cb8c069d39ff8b069923283))
+
 ### Documentation
 
 - Rewrite documentation page copy in written Chinese ([`b04b413f`](https://github.com/zzChumo/GAF/commit/b04b413fdd8635b8c0e452095876d05592309c75))
