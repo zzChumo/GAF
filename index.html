@@ -130,8 +130,9 @@
                 <p>GAF 内置 Material Icons 字体（<code>gaf/fonts/icon.woff2</code>），可直接使用图标名称作为文本内容。以下示例均为当前字体中的图标名称。</p>
                 <p class="docs-icons"><span class="material-icons">home</span><span class="material-icons">settings</span><span class="material-icons">account_circle</span><span class="material-icons">info</span></p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;div class="material-icons"&gt;home&lt;/div&gt;
+&lt;!-- 顶栏或底栏中的图标按钮 --&gt;
 &lt;a class="material-iconstop"&gt;settings&lt;/a&gt;</pre>
-                <p><code>material-icons</code> 用于普通图标文本；<code>material-iconstop</code> 提供按钮化图标样式，顶栏与底栏的图标按钮亦采用该样式。</p>
+                <p><code>material-icons</code> 用于普通图标文本；<code>material-iconstop</code> 用于顶栏或底栏中的图标按钮样式。</p>
             </section>
 
             <section class="docs-section" id="topbar">
@@ -199,15 +200,13 @@ GAF.showBottomItem('#message-icon');</pre>
 
             <section class="docs-section" id="buttons">
                 <div class="side-title"><h2>按钮</h2></div>
-                <p>普通按钮使用 <code>a.z</code>，禁用状态使用 <code>a.zcantuse</code>，图标按钮使用 <code>a.material-iconstop</code>。下方普通按钮将打开一个 GAF 弹窗示例。</p>
+                <p>普通按钮使用 <code>a.z</code>，禁用状态使用 <code>a.zcantuse</code>；<code>a.material-iconstop</code> 用于顶栏或底栏中的图标按钮，详见「顶栏」与「底栏」章节。下方普通按钮将打开一个 GAF 弹窗示例。</p>
                 <p class="docs-actions">
                     <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-alert-btn" role="button"><strong>打开示例弹窗</strong></a>
                     <a class="zcantuse" role="button" aria-disabled="true"><strong>禁用状态</strong></a>
-                    <a onpointerdown="ripplet(arguments[0])" class="material-iconstop" role="button">settings</a>
                 </p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;a class="z" onclick="showAlert()"&gt;普通按钮&lt;/a&gt;
-&lt;a class="zcantuse"&gt;禁用状态&lt;/a&gt;
-&lt;a class="material-iconstop"&gt;settings&lt;/a&gt;</pre>
+&lt;a class="zcantuse"&gt;禁用状态&lt;/a&gt;</pre>
                 <p>引入 <code>ripplet.js</code> 后，为元素添加 <code>onpointerdown="ripplet(arguments[0])"</code> 即可获得水波纹反馈；由 JavaScript 声明的顶栏、侧边栏及底栏按钮将自动绑定水波纹。</p>
             </section>
 
