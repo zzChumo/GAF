@@ -792,14 +792,14 @@ div.sidenavimage {
 
     /* ---- Input Fields (.gaf-field / .gafinput / input.gaf) ------------------ */
 .gaf-field {
-        width: 70%;
+        width: 100%;
     }
 
     input.gaf {
         height: 45px;
         padding-left: 20px;
         padding-right: 20px;
-        width: 70%;
+        width: 100%;
     }
 
     .gaf-field > input.gaf {
