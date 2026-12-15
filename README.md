@@ -3,6 +3,7 @@
 一款轻量级、类 Material Design 的纯静态前端组件库（零构建、零外部依赖）。
 
 详情请见 https://zzcm.fun/GAF 。
+开发文档位于 https://gaf.zzcm.fun/ 。
 
 ## 目录结构
 
