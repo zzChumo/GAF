@@ -2146,7 +2146,7 @@
         if (targetEl && targetEl.nodeType === 1) {
             if (spec.wrap) {
                 root = targetEl.tagName === 'DIV' ? targetEl : doc.createElement('div');
-                root.className = spec.wrapClassName ? ('chatinfo ' + spec.wrapClassName) : 'chatinfo';
+                root.className = spec.wrapClassName ? ('gaf-chatinfo ' + spec.wrapClassName) : 'gaf-chatinfo';
                 if (spec.id) root.id = spec.id;
                 while (root.firstChild) root.removeChild(root.firstChild);
                 pre = doc.createElement('pre');
@@ -2167,7 +2167,7 @@
             root = pre;
             if (spec.wrap) {
                 var wrap = doc.createElement('div');
-                wrap.className = spec.wrapClassName ? ('chatinfo ' + spec.wrapClassName) : 'chatinfo';
+                wrap.className = spec.wrapClassName ? ('gaf-chatinfo ' + spec.wrapClassName) : 'gaf-chatinfo';
                 if (spec.id) wrap.id = spec.id;
                 wrap.appendChild(pre);
                 root = wrap;

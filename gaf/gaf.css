@@ -474,8 +474,8 @@ a.floaticon {
     padding-left: 0px;
 }
 
-/* ---- Code Blocks (div.chatinfo / .gaf-code) ------------------------------ */
-div.chatinfo,
+/* ---- Code Blocks (div.gaf-chatinfo / .gaf-code) ------------------------------ */
+div.gaf-chatinfo,
 .gaf-code,
 pre:has(> .gaf-code) {
     border: #555 solid 2px;
@@ -491,7 +491,7 @@ pre:has(> .gaf-code) {
 .gaf-code,
 .gaf-code pre,
 .gaf-code code,
-div.chatinfo .gaf-code {
+div.gaf-chatinfo .gaf-code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     line-height: 1.6;
     white-space: pre;
@@ -508,7 +508,7 @@ pre:has(> .gaf-code) {
     margin-bottom: 0;
 }
 
-div.chatinfo .gaf-code,
+div.gaf-chatinfo .gaf-code,
 pre > .gaf-code,
 .gaf-code pre,
 .gaf-code code {
@@ -520,21 +520,21 @@ pre > .gaf-code,
     overflow-x: visible;
 }
 
-div.chatinfo .trip,
+div.gaf-chatinfo .trip,
 .gaf-code .trip,
 .gaf-code .gaf-code-comment {
     color: #6e6b5e;
     display: inline-block;
 }
 
-div.chatinfo .nickname,
+div.gaf-chatinfo .nickname,
 .gaf-code .nickname,
 .gaf-code .gaf-code-key {
     color: #6684e1;
     display: inline-block;
 }
 
-div.chatinfo .text,
+div.gaf-chatinfo .text,
 .gaf-code .text,
 .gaf-code .gaf-code-val {
     color: #a6a28c;
@@ -561,8 +561,8 @@ div.chatinfo .text,
     display: inline;
 }
 
-div.chatinfo .gaf-code .trip,
-div.chatinfo .gaf-code .nickname,
+div.gaf-chatinfo .gaf-code .trip,
+div.gaf-chatinfo .gaf-code .nickname,
 .gaf-code .trip,
 .gaf-code .nickname {
     display: inline;
@@ -781,7 +781,7 @@ div.sidenavimage {
         width: 70%;
     }
 
-    div.chatinfo,
+    div.gaf-chatinfo,
     .gaf-code,
     pre:has(> .gaf-code),
     /* ---- Section Headers & Side Accent (.side / .side-title) ----------------- */
@@ -823,7 +823,7 @@ div.sidenavimage {
         margin-bottom: 35px;
     }
 
-    div.chatinfo,
+    div.gaf-chatinfo,
     .gaf-code,
     pre:has(> .gaf-code),
     /* ---- Section Headers & Side Accent (.side / .side-title) ----------------- */

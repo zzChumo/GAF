@@ -128,7 +128,7 @@ GAF.closeAllBackdrops(); // 关闭所有已打开的 JS 遮罩
 
 ## 代码框组件（`.gaf-code`）
 
-内置等宽横向可滚动代码块样式，可独立使用或配合 `.chatinfo` 容器使用，并支持两种工作模式：
+内置等宽横向可滚动代码块样式，可独立使用或配合 `.gaf-chatinfo` 容器使用，并支持两种工作模式：
 
 1. **自动语法高亮与防注入转义（`gaf-code-classic="false"`）**：
    仅当元素声明 `gaf-code-classic="false"` 时启用，自动识别 HTML / CSS / JavaScript（亦可用 `data-lang="html|css|js|plain"` 显式指定），并通过纯 `Text` 节点安全构建着色片段，避免 HTML 注入与符号转义漏洞：
@@ -145,7 +145,7 @@ GAF.init({ pinnedNav: true, stickyTopbar: '#topul' });
 ```js
 var blk = GAF.codeBlock({
     container: '#docs', // 省略则挂载到 body；支持在 <head> 中延迟挂载
-    wrap: true,         // 可选：外层包一层 .chatinfo 容器
+    wrap: true,         // 可选：外层包一层 .gaf-chatinfo 容器
     ripple: true,       // 可选：点击水波纹反馈
     lang: 'html',       // 可选：html | css | js | plain（默认自动识别）
     lines: [

@@ -63,7 +63,7 @@
 
             .docs-section .gaf-code,
             .docs-section pre:has(> .gaf-code),
-            .docs-section div.chatinfo,
+            .docs-section div.gaf-chatinfo,
             .docs-section .side,
             .docs-section .side-title {
                 margin-left: 0;
@@ -306,12 +306,12 @@ field.setValue('Hello');</script>
 
             <section class="docs-section" id="chatinfo">
                 <div class="side-title"><h2>信息卡片</h2></div>
-                <p><code>div.chatinfo</code> 提供深色信息卡片容器，可配合 <code>.trip</code>、<code>.nickname</code>、<code>.text</code> 或 <code>.gaf-code</code> 使用；调用 <code>GAF.codeBlock({ wrap: true })</code> 时亦会自动生成该容器。</p>
-                <div class="chatinfo">
+                <p><code>div.gaf-chatinfo</code> 提供深色信息卡片容器，可配合 <code>.trip</code>、<code>.nickname</code>、<code>.text</code> 或 <code>.gaf-code</code> 使用；调用 <code>GAF.codeBlock({ wrap: true })</code> 时亦会自动生成该容器。</p>
+                <div class="gaf-chatinfo">
                     <span class="trip">// 信息卡片示例</span><br>
                     <span class="nickname">GAF</span><span class="text"> 是纯静态前端组件库</span>
                 </div>
-                <script type="text/plain" class="gaf-code" gaf-code-classic="false" data-lang="html"><div class="chatinfo">
+                <script type="text/plain" class="gaf-code" gaf-code-classic="false" data-lang="html"><div class="gaf-chatinfo">
     <span class="trip">// 注释</span>
     <span class="nickname">GAF</span><span class="text"> 内容</span>
 </div></script>
