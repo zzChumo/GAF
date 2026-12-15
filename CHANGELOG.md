@@ -17,6 +17,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Bug Fixes
 
+- **docs**: Restore top bar after sidebar spacer syntax error ([`370a4aab`](https://github.com/zzChumo/GAF/commit/370a4aab3020543b0ad28a57779be5d2e2810723))
 - **docs**: Keep sidebar scrollable with cached gaf.css ([`33ad1f5e`](https://github.com/zzChumo/GAF/commit/33ad1f5eabc1bdaf81933128e5f434194cde08e0))
 - **gaf**: Contain wheel scrolling inside the sidebar ([`9ac83a34`](https://github.com/zzChumo/GAF/commit/9ac83a34d24137e81b64fff558c9ee0a19ef8249))
 - **gaf**: Keep sidenav scroll area inside the viewport ([`1e8f5846`](https://github.com/zzChumo/GAF/commit/1e8f58461ba314c20cb8c069d39ff8b069923283))
