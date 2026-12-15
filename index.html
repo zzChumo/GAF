@@ -200,13 +200,13 @@ GAF.showBottomItem('#message-icon');</script>
 
             <section class="docs-section" id="buttons">
                 <div class="side-title"><h2>按钮</h2></div>
-                <p>普通按钮使用 <code>a.z</code>，禁用状态使用 <code>a.zcantuse</code>；<code>a.material-iconstop</code> 用于顶栏或底栏中的图标按钮，详见「顶栏」与「底栏」章节。下方普通按钮将打开一个 GAF 弹窗示例。</p>
+                <p>普通按钮使用 <code>a.gaf-button</code>；禁用状态通过 <code>disable</code> 属性声明，例如 <code>&lt;a class="gaf-button" disable&gt;&lt;/a&gt;</code>；<code>a.material-iconstop</code> 用于顶栏或底栏中的图标按钮，详见「顶栏」与「底栏」章节。下方普通按钮将打开一个 GAF 弹窗示例。</p>
                 <p class="docs-actions">
-                    <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-alert-btn" role="button"><strong>打开示例弹窗</strong></a>
-                    <a class="zcantuse" role="button" aria-disabled="true"><strong>禁用状态</strong></a>
+                    <a onpointerdown="ripplet(arguments[0])" class="gaf-button" id="docs-alert-btn" role="button"><strong>打开示例弹窗</strong></a>
+                    <a class="gaf-button" disable role="button" aria-disabled="true"><strong>禁用状态</strong></a>
                 </p>
-                <script type="text/plain" class="gaf-code" gaf-code-classic="false" data-lang="html"><a class="z" onclick="showAlert()">普通按钮</a>
-<a class="zcantuse">禁用状态</a></script>
+                <script type="text/plain" class="gaf-code" gaf-code-classic="false" data-lang="html"><a class="gaf-button" onclick="showAlert()">普通按钮</a>
+<a class="gaf-button" disable>禁用状态</a></script>
                 <p>引入 <code>ripplet.js</code> 后，为元素添加 <code>onpointerdown="ripplet(arguments[0])"</code> 即可获得水波纹反馈；由 JavaScript 声明的顶栏、侧边栏及底栏按钮将自动绑定水波纹。</p>
             </section>
 
@@ -222,7 +222,7 @@ GAF.showBottomItem('#message-icon');</script>
                 <div class="side-title"><h2>弹窗</h2></div>
                 <p>弹窗由 <code>GAF.alert()</code> 在运行时创建，页面无需编写任何 <code>.gafalert</code> 标记。每个弹窗均会自动创建独立的 <code>.gaf-backdrop</code> 遮罩，并支持通过点击遮罩或按 Esc 键关闭。</p>
                 <p class="docs-actions">
-                    <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-alert-html-btn" role="button"><strong>打开富文本弹窗</strong></a>
+                    <a onpointerdown="ripplet(arguments[0])" class="gaf-button" id="docs-alert-html-btn" role="button"><strong>打开富文本弹窗</strong></a>
                 </p>
                 <script type="text/plain" class="gaf-code" gaf-code-classic="false" data-lang="js">// 最简用法：仅传入一段文字
 GAF.alert('操作失败');
@@ -247,7 +247,7 @@ GAF.alert({
                 <div class="side-title"><h2>遮罩层</h2></div>
                 <p>可通过 <code>GAF.backdrop()</code> 创建独立的遮罩层；<code>GAF.closeAllBackdrops()</code> 可关闭所有由 JavaScript 创建的遮罩。下方按钮将显示一个遮罩层，点击遮罩或按 Esc 键即可关闭。</p>
                 <p class="docs-actions">
-                    <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-backdrop-btn" role="button"><strong>显示遮罩层</strong></a>
+                    <a onpointerdown="ripplet(arguments[0])" class="gaf-button" id="docs-backdrop-btn" role="button"><strong>显示遮罩层</strong></a>
                 </p>
                 <script type="text/plain" class="gaf-code" gaf-code-classic="false" data-lang="js">var mask = GAF.backdrop({
     zIndex: 114520,
@@ -285,7 +285,7 @@ GAF.highlightCode();</script>
                 <p>输入框由 <code>.gaf-field</code> 容器、<code>.gafinput</code> 浮动标签和 <code>input.gaf</code> 组成，标签将与 placeholder 文本左对齐。既可直接编写 HTML，也可通过 <code>GAF.gafInput()</code> / <code>GAF.input()</code> 声明。</p>
                 <div id="docs-input-demo"></div>
                 <p class="docs-actions">
-                    <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-input-read" role="button"><strong>读取输入值</strong></a>
+                    <a onpointerdown="ripplet(arguments[0])" class="gaf-button" id="docs-input-read" role="button"><strong>读取输入值</strong></a>
                 </p>
                 <script type="text/plain" class="gaf-code" gaf-code-classic="false" data-lang="js">var field = GAF.gafInput({
     container: '#form',

@@ -376,7 +376,7 @@ ul.bottom [hidden] {
 }
 
 /* ---- Buttons & Floating Actions ------------------------------------------ */
-a.z {
+a.gaf-button {
     display: inline-block;
     margin: 6px 4px;
     padding: 15px 30px;
@@ -390,12 +390,12 @@ a.z {
     cursor: pointer;
 }
 
-a.z:hover {
+a.gaf-button:hover {
     color: #f1f1f1;
     background-color: var(--gaf-accent-hover);
 }
 
-a.zcantuse {
+a.gaf-button[disable] {
     display: inline-block;
     margin: 6px 4px;
     padding: 15px 30px;
@@ -409,7 +409,7 @@ a.zcantuse {
     cursor: not-allowed;
 }
 
-a.zcantuse:hover {
+a.gaf-button[disable]:hover {
     color: #fff;
     background-color: #aaa;
 }
