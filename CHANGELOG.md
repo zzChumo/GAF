@@ -21,6 +21,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Documentation
 
+- Render code blocks from raw snippets ([`21b315b9`](https://github.com/zzChumo/GAF/commit/21b315b947eac240c90b146c294aec66f665fdf9))
 - Correct material-iconstop usage description ([`6e538eb5`](https://github.com/zzChumo/GAF/commit/6e538eb59cfb76001c3e88fab97b3b387e8bb5e0))
 - Add two spacer lines below the sidebar items ([`aaf2419a`](https://github.com/zzChumo/GAF/commit/aaf2419a332ffd4d4234f4a55663efbb1acd8836))
 - Rewrite documentation page copy in written Chinese ([`b04b413f`](https://github.com/zzChumo/GAF/commit/b04b413fdd8635b8c0e452095876d05592309c75))
