@@ -398,6 +398,47 @@ field.setValue('Hello');</pre>
                     });
                 }
 
+                // 页面滚动时，根据当前章节同步侧边栏的激活项。
+                var docsSections = Array.prototype.slice.call(document.querySelectorAll('.docs-section'));
+                var docsActiveSection = null;
+                var docsSpyPending = false;
+
+                function findSectionAtViewport() {
+                    if (!docsSections.length) return null;
+                    var current = docsSections[0];
+                    for (var i = 0; i < docsSections.length; i++) {
+                        if (docsSections[i].getBoundingClientRect().top <= 80) {
+                            current = docsSections[i];
+                        }
+                    }
+                    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) {
+                        current = docsSections[docsSections.length - 1];
+                    }
+                    return current;
+                }
+
+                function syncSideActiveFromScroll() {
+                    docsSpyPending = false;
+                    if (!docsSideNav || !docsSideNav.el) return;
+                    var section = findSectionAtViewport();
+                    if (!section || section === docsActiveSection) return;
+                    var link = docsSideNav.el.querySelector('a[href="#' + section.id + '"]');
+                    if (!link) return;
+                    docsActiveSection = section;
+                    GAF.setSideActiveItem(link);
+                }
+
+                function requestSideActiveSync() {
+                    if (docsSpyPending) return;
+                    docsSpyPending = true;
+                    window.requestAnimationFrame(syncSideActiveFromScroll);
+                }
+
+                window.addEventListener('scroll', requestSideActiveSync, { passive: true });
+                window.addEventListener('resize', requestSideActiveSync);
+                window.addEventListener('hashchange', requestSideActiveSync);
+                syncSideActiveFromScroll();
+
                 // 按钮：打开普通弹窗。
                 var alertBtn = document.getElementById('docs-alert-btn');
                 if (alertBtn) {
