@@ -1,11 +1,11 @@
 /* ==========================================================================
    GS App Frame — ChatUI (CUI) Script Layer (depends on gaf/gaf.js)
-   Version: 3.15-1.01_release | WTFPL v2
+   Version: 3.16-1.01_release | WTFPL v2
    ========================================================================== */
 (function (global) {
     'use strict';
 
-    var VERSION = '3.15-1.01_release';
+    var VERSION = '3.16-1.01_release';
     var DEFAULT_BREAKPOINT = 680;
     var state = {
         wideMode: false,
