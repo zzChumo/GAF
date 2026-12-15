@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Features
 
+- **gaf**: Rename button class to gaf-button and use disable attribute ([`e488f5ed`](https://github.com/zzChumo/GAF/commit/e488f5ed5b1f9a13eb7dcfaf68d418a624ad747b))
 - **docs**: Sync sidebar active item with page scroll ([`7a7034b4`](https://github.com/zzChumo/GAF/commit/7a7034b474aa5980087732bd408cb0e108a8f474))
 
 ### Bug Fixes
