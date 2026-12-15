@@ -11,6 +11,7 @@ on top of GS App Frame 3.12, alpha stage.
 
 ### Documentation
 
+- Rewrite documentation page copy in written Chinese ([`b04b413f`](https://github.com/zzChumo/GAF/commit/b04b413fdd8635b8c0e452095876d05592309c75))
 - Add GAF component documentation page ([`4c3bca2b`](https://github.com/zzChumo/GAF/commit/4c3bca2b16dc43d876c0a73fc338990379a4936b))
 
 ## [3.15-1.01] - 2026-12-14
