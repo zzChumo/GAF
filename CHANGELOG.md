@@ -9,6 +9,10 @@ on top of GS App Frame 3.12, alpha stage.
 
 ## [Unreleased]
 
+### Features
+
+- **docs**: Sync sidebar active item with page scroll ([`7a7034b4`](https://github.com/zzChumo/GAF/commit/7a7034b474aa5980087732bd408cb0e108a8f474))
+
 ### Bug Fixes
 
 - **gaf**: Contain wheel scrolling inside the sidebar ([`9ac83a34`](https://github.com/zzChumo/GAF/commit/9ac83a34d24137e81b64fff558c9ee0a19ef8249))
