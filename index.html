@@ -81,32 +81,32 @@
         <main id="top" class="docs-main">
             <header class="docs-hero">
                 <h1>GAF 开发文档</h1>
-                <p>GS App Frame（GAF）是一款轻量、类 Material Design 的纯静态前端组件库，零构建、零外部依赖。本页介绍当前版本已有的组件与使用方式。</p>
-                <p class="z">页面左上角为 JS 声明的顶栏，左侧为 JS 声明的侧边栏；本页未声明底栏。</p>
+                <p>GS App Frame（GAF）是一款轻量、类 Material Design 的纯静态前端组件库，零构建、零外部依赖。本页介绍当前版本已实现的组件及其使用方式。</p>
+                <p class="z">本页顶栏与左侧边栏均由 JavaScript 声明；本页未声明底栏。</p>
             </header>
 
             <section class="docs-section" id="quickstart">
                 <div class="side-title"><h2>快速开始</h2></div>
-                <p>引入 <code>gaf/gaf.css</code> 与 <code>gaf/gaf.js</code>，给 <code>body</code> 加上 <code>bg</code> 类，再调用 <code>GAF.init()</code>。引入 <code>gaf/ripplet.js</code> 后，GAF 生成的按钮会自动带有水波纹反馈。</p>
+                <p>引入 <code>gaf/gaf.css</code> 与 <code>gaf/gaf.js</code>，为 <code>body</code> 元素添加 <code>bg</code> 类，并调用 <code>GAF.init()</code>。引入 <code>gaf/ripplet.js</code> 后，由 GAF 生成的按钮将自动具备水波纹反馈。</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;link rel="stylesheet" href="gaf/gaf.css"&gt;
 &lt;script src="gaf/ripplet.js"&gt;&lt;/script&gt;
 &lt;script src="gaf/gaf.js"&gt;&lt;/script&gt;
 &lt;script&gt;
     GAF.init({
         pinnedNav: true,        // 宽屏下固定侧边栏
-        stickyTopbar: '#topul'  // 滚动时为顶栏着色
+        stickyTopbar: '#topul'  // 滚动时调整顶栏样式
     });
 &lt;/script&gt;</pre>
-                <p>当前版本号可通过 <code>GAF.version</code>、<code>gaf.version</code> 或全局变量 <code>gafVersion</code> 查看。除 <code>pinnedNav</code>、<code>stickyTopbar</code> 外，<code>GAF.init()</code> 还支持 <code>visibilityTitle</code>，以及 <code>sideNav</code>、<code>topBar</code>、<code>bottomBar</code>、<code>backdrops</code>、<code>codeBlock</code>、<code>codeBlocks</code>、<code>input</code>、<code>inputs</code> 等声明式配置。</p>
+                <p>当前版本号可通过 <code>GAF.version</code>、<code>gaf.version</code> 或全局变量 <code>gafVersion</code> 查询。除 <code>pinnedNav</code>、<code>stickyTopbar</code> 外，<code>GAF.init()</code> 亦支持 <code>visibilityTitle</code>，以及 <code>sideNav</code>、<code>topBar</code>、<code>bottomBar</code>、<code>backdrops</code>、<code>codeBlock</code>、<code>codeBlocks</code>、<code>input</code>、<code>inputs</code> 等声明式配置。</p>
             </section>
 
             <section class="docs-section" id="typography">
                 <div class="side-title"><h2>基础排版</h2></div>
-                <p>页面根节点使用 <code>body class="bg"</code> 后，GAF 会为标题、段落、链接、图片和页脚提供基础样式。普通段落会自动按视口调整左右留白。</p>
+                <p>为页面根元素 <code>body</code> 添加 <code>bg</code> 类后，GAF 将为标题、段落、链接、图片及页脚提供基础样式。普通段落将随视口宽度自动调整左右留白。</p>
                 <h3>示例</h3>
-                <p>这是一段普通正文，其中包含一个<a href="#typography">链接</a>，用于演示 GAF 的默认排版。</p>
-                <p class="z">这是 p.z：居中显示的小号弱化文字。</p>
-                <p class="center">这是 p.center：居中的普通段落。</p>
+                <p>以下为普通正文示例，其中包含一个<a href="#typography">链接</a>，用于展示 GAF 的默认排版效果。</p>
+                <p class="z"><code>p.z</code> 示例：居中显示的小号弱化文字。</p>
+                <p class="center"><code>p.center</code> 示例：居中的普通段落。</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;body class="bg"&gt;
     &lt;h1&gt;标题&lt;/h1&gt;
     &lt;p&gt;段落文本，支持 &lt;a href="#"&gt;链接&lt;/a&gt;。&lt;/p&gt;
@@ -114,34 +114,34 @@
     &lt;p class="center"&gt;居中段落&lt;/p&gt;
     &lt;footer&gt;页脚&lt;/footer&gt;
 &lt;/body&gt;</pre>
-                <p>标题使用 <code>h1</code>～<code>h6</code>，页脚使用 <code>footer</code>，图片使用 <code>img</code>；这些都会继承 GAF 的基础样式。</p>
+                <p>标题可使用 <code>h1</code>～<code>h6</code>，页脚可使用 <code>footer</code>，图片可使用 <code>img</code>；上述元素均会继承 GAF 的基础样式。</p>
             </section>
 
             <section class="docs-section" id="icons">
                 <div class="side-title"><h2>图标</h2></div>
-                <p>GAF 自带 Material Icons 字体（<code>gaf/fonts/icon.woff2</code>），直接使用图标名称作为文本即可。下方示例均为当前字体中的图标名称。</p>
+                <p>GAF 内置 Material Icons 字体（<code>gaf/fonts/icon.woff2</code>），可直接使用图标名称作为文本内容。以下示例均为当前字体中的图标名称。</p>
                 <p class="docs-icons"><span class="material-icons">home</span><span class="material-icons">settings</span><span class="material-icons">account_circle</span><span class="material-icons">info</span></p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;div class="material-icons"&gt;home&lt;/div&gt;
 &lt;a class="material-iconstop"&gt;settings&lt;/a&gt;</pre>
-                <p><code>material-icons</code> 用于普通图标文本；<code>material-iconstop</code> 则提供按钮化的图标样式，顶栏和底栏的图标按钮也使用它。</p>
+                <p><code>material-icons</code> 用于普通图标文本；<code>material-iconstop</code> 提供按钮化图标样式，顶栏与底栏的图标按钮亦采用该样式。</p>
             </section>
 
             <section class="docs-section" id="topbar">
                 <div class="side-title"><h2>顶栏</h2></div>
-                <p>使用 <code>GAF.topBar()</code> 在页面中声明顶栏。未声明时页面中没有顶栏；声明后会在 <code>body</code> 开头生成 <code>&lt;ul class="top"&gt;</code> 结构，也可以继续使用静态 <code>#topul</code> / <code>ul.top</code> 标记写法。</p>
+                <p>可通过 <code>GAF.topBar()</code> 声明顶栏。未声明时，页面中不会生成顶栏；声明后将在 <code>body</code> 开头生成 <code>&lt;ul class="top"&gt;</code> 结构，同时继续兼容静态 <code>#topul</code> / <code>ul.top</code> 标记写法。</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="js">GAF.topBar({
     id: 'topul',
     title: 'GAF开发文档',
     actions: [
-        { type: 'menu' } // 侧边栏按钮；未声明时只显示标题
+        { type: 'menu' } // 侧边栏按钮；未声明时仅显示标题
     ]
 });</pre>
-                <p><code>actions</code> 中除 <code>{ type: 'menu' }</code> 外，还可以配置带图标、点击事件的按钮，例如 <code>{ id: 'about-btn', icon: 'info', onClick: showAbout }</code>；标题文字可以通过返回控制器的 <code>setTitle()</code> 修改，整个顶栏可以通过 <code>remove()</code> 移除。</p>
+                <p><code>actions</code> 除 <code>{ type: 'menu' }</code> 外，还可配置带图标和点击事件的按钮，例如 <code>{ id: 'about-btn', icon: 'info', onClick: showAbout }</code>；标题文字可通过控制器提供的 <code>setTitle()</code> 修改，顶栏整体可通过 <code>remove()</code> 移除。</p>
             </section>
 
             <section class="docs-section" id="sidenav">
                 <div class="side-title"><h2>侧边栏</h2></div>
-                <p>使用 <code>GAF.sideNav()</code> 声明左侧边栏。它的 <code>title</code> 显示在侧边栏顶部，生成 <code>a.sidenav1</code> 标题；<code>image</code> 是可选字段，传入后会显示 logo。本页的侧边栏按要求没有传入 <code>image</code>。</p>
+                <p>可通过 <code>GAF.sideNav()</code> 声明左侧边栏。<code>title</code> 显示于侧边栏顶部，并生成对应 <code>a.sidenav1</code> 标题；<code>image</code> 为可选字段，传入后将显示 logo。根据页面设计要求，本页侧边栏未传入 <code>image</code>。</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="js">GAF.sideNav({
     id: 'mySidenav',
     title: 'GS App Frame',
@@ -151,13 +151,13 @@
     ]
 });
 GAF.setSideActiveItem('#home-side');</pre>
-                <p><code>items</code> 支持 <code>id</code>、<code>icon</code>、<code>text</code>、<code>href</code>、<code>active</code>、<code>onClick</code>、<code>closeOnClick</code> 等字段，也支持 <code>{ type: 'divider' }</code>、<code>{ type: 'spacer' }</code>、<code>{ type: 'title' }</code>、<code>{ type: 'image' }</code> 等特殊条目。</p>
-                <p>相关 API：<code>GAF.openNav()</code>、<code>GAF.closeNav()</code>、<code>GAF.toggleNav()</code>、<code>GAF.isNavOpen()</code>、<code>GAF.setSideActiveItem()</code>。侧边栏控制器还提供 <code>open()</code>、<code>close()</code>、<code>toggle()</code>、<code>isOpen()</code>、<code>setTitle()</code>、<code>setActiveItem()</code> 和 <code>remove()</code>。</p>
+                <p><code>items</code> 支持 <code>id</code>、<code>icon</code>、<code>text</code>、<code>href</code>、<code>active</code>、<code>onClick</code>、<code>closeOnClick</code> 等字段，并支持 <code>{ type: 'divider' }</code>、<code>{ type: 'spacer' }</code>、<code>{ type: 'title' }</code>、<code>{ type: 'image' }</code> 等特殊条目。</p>
+                <p>相关 API 包括：<code>GAF.openNav()</code>、<code>GAF.closeNav()</code>、<code>GAF.toggleNav()</code>、<code>GAF.isNavOpen()</code>、<code>GAF.setSideActiveItem()</code>。侧边栏控制器还提供 <code>open()</code>、<code>close()</code>、<code>toggle()</code>、<code>isOpen()</code>、<code>setTitle()</code>、<code>setActiveItem()</code> 和 <code>remove()</code>。</p>
             </section>
 
             <section class="docs-section" id="bottombar">
                 <div class="side-title"><h2>底栏</h2></div>
-                <p>使用 <code>GAF.bottomBar()</code> 声明固定底栏。底栏条目使用 Material Icons 图标名，默认激活第一个可见条目；本页按需求未声明底栏，以下为组件用法。</p>
+                <p>可通过 <code>GAF.bottomBar()</code> 声明固定底栏。底栏条目使用 Material Icons 图标名，默认激活首个可见条目。根据页面设计要求，本页未声明底栏，以下仅说明组件用法。</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="js">GAF.bottomBar([
     { id: 'message-icon', icon: 'question_answer', onClick: showMessage },
     { id: 'people-icon', icon: 'account_circle', onClick: showPeople },
@@ -166,14 +166,14 @@ GAF.setSideActiveItem('#home-side');</pre>
 GAF.setBottomActiveItem('#people-icon');
 GAF.setBottomItemHidden('#message-icon', true);
 GAF.showBottomItem('#message-icon');</pre>
-                <p>底栏提供 <code>GAF.setBottomActiveItem()</code>、<code>GAF.setBottomItemHidden()</code>、<code>GAF.hideBottomItem()</code>、<code>GAF.showBottomItem()</code>；条目本身支持 <code>hidden</code>、<code>active</code>、<code>href</code> 等字段。底栏出现时，页面页脚会自动预留底部空间。</p>
+                <p>底栏提供 <code>GAF.setBottomActiveItem()</code>、<code>GAF.setBottomItemHidden()</code>、<code>GAF.hideBottomItem()</code>、<code>GAF.showBottomItem()</code>；条目本身支持 <code>hidden</code>、<code>active</code>、<code>href</code> 等字段。底栏存在时，页面页脚将自动预留底部空间。</p>
             </section>
 
             <section class="docs-section" id="dropdown">
                 <div class="side-title"><h2>下拉菜单</h2></div>
-                <p>下拉菜单是纯 CSS 组件：鼠标悬停在 <code>.dropdown</code> 上时显示 <code>.dropdown-content</code>，也可以使用静态定位的 <code>.gaf-drop</code> / <code>.gaf-drop-content</code> 变体。</p>
+                <p>下拉菜单为纯 CSS 组件：当鼠标悬停于 <code>.dropdown</code> 上时，将显示 <code>.dropdown-content</code>；亦可使用静态定位的 <code>.gaf-drop</code> / <code>.gaf-drop-content</code> 变体。</p>
                 <div class="dropdown">
-                    <a class="dropbtn">更多</a>
+                    <a class="dropbtn">更多选项</a>
                     <div class="dropdown-content">
                         <a href="#quickstart">快速开始</a>
                         <a href="#typography">基础排版</a>
@@ -181,7 +181,7 @@ GAF.showBottomItem('#message-icon');</pre>
                     </div>
                 </div>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;div class="dropdown"&gt;
-    &lt;a class="dropbtn"&gt;更多&lt;/a&gt;
+    &lt;a class="dropbtn"&gt;更多选项&lt;/a&gt;
     &lt;div class="dropdown-content"&gt;
         &lt;a href="#topbar"&gt;顶栏&lt;/a&gt;
         &lt;a href="#sidenav"&gt;侧边栏&lt;/a&gt;
@@ -191,7 +191,7 @@ GAF.showBottomItem('#message-icon');</pre>
 
             <section class="docs-section" id="buttons">
                 <div class="side-title"><h2>按钮</h2></div>
-                <p>普通按钮使用 <code>a.z</code>，禁用状态使用 <code>a.zcantuse</code>，图标按钮使用 <code>a.material-iconstop</code>。下面的普通按钮会打开一个 GAF 弹窗示例。</p>
+                <p>普通按钮使用 <code>a.z</code>，禁用状态使用 <code>a.zcantuse</code>，图标按钮使用 <code>a.material-iconstop</code>。下方普通按钮将打开一个 GAF 弹窗示例。</p>
                 <p class="docs-actions">
                     <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-alert-btn" role="button"><strong>打开示例弹窗</strong></a>
                     <a class="zcantuse" role="button" aria-disabled="true"><strong>禁用状态</strong></a>
@@ -200,32 +200,32 @@ GAF.showBottomItem('#message-icon');</pre>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;a class="z" onclick="showAlert()"&gt;普通按钮&lt;/a&gt;
 &lt;a class="zcantuse"&gt;禁用状态&lt;/a&gt;
 &lt;a class="material-iconstop"&gt;settings&lt;/a&gt;</pre>
-                <p>引入 <code>ripplet.js</code> 后，给元素添加 <code>onpointerdown="ripplet(arguments[0])"</code> 即可获得水波纹反馈；由 JS 声明的顶栏、侧边栏、底栏按钮会自动绑定水波纹。</p>
+                <p>引入 <code>ripplet.js</code> 后，为元素添加 <code>onpointerdown="ripplet(arguments[0])"</code> 即可获得水波纹反馈；由 JavaScript 声明的顶栏、侧边栏及底栏按钮将自动绑定水波纹。</p>
             </section>
 
             <section class="docs-section" id="float">
                 <div class="side-title"><h2>悬浮按钮</h2></div>
-                <p>悬浮按钮固定在视口右下角：文本按钮使用 <code>a.float</code>，图标按钮使用 <code>a.floaticon</code>。本页右下角的「回到顶部」按钮就是 <code>a.float</code> 的实例。</p>
+                <p>悬浮按钮固定于视口右下角：文本按钮使用 <code>a.float</code>，图标按钮使用 <code>a.floaticon</code>。本页右下角的「回到顶部」按钮即为 <code>a.float</code> 的示例。</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;a class="float" href="#top"&gt;回到顶部&lt;/a&gt;
 &lt;a class="floaticon" href="#top"&gt;arrow_upward&lt;/a&gt;</pre>
-                <p>它们使用 <code>--gaf-z-float</code> 层级，默认位于右下角；可以通过 CSS 变量或自定义样式覆盖位置。</p>
+                <p>上述按钮使用 <code>--gaf-z-float</code> 层级，默认位于右下角；可通过 CSS 变量或自定义样式覆盖其位置。</p>
             </section>
 
             <section class="docs-section" id="alert">
                 <div class="side-title"><h2>弹窗</h2></div>
-                <p>弹窗由 <code>GAF.alert()</code> 在运行时创建，页面不需要写任何 <code>.gafalert</code> 标记。每个弹窗都会自动创建独立的 <code>.gaf-backdrop</code> 遮罩，支持点击遮罩或按 Esc 关闭。</p>
+                <p>弹窗由 <code>GAF.alert()</code> 在运行时创建，页面无需编写任何 <code>.gafalert</code> 标记。每个弹窗均会自动创建独立的 <code>.gaf-backdrop</code> 遮罩，并支持通过点击遮罩或按 Esc 键关闭。</p>
                 <p class="docs-actions">
                     <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-alert-html-btn" role="button"><strong>打开富文本弹窗</strong></a>
                 </p>
-                <pre class="gaf-code" gaf-code-classic="false" data-lang="js">// 最简：只给一段文字
-GAF.alert('出错了');
+                <pre class="gaf-code" gaf-code-classic="false" data-lang="js">// 最简用法：仅传入一段文字
+GAF.alert('操作失败');
 
-// 完整：标题、纯文本、按钮与关闭回调
+// 完整用法：标题、纯文本、按钮与关闭回调
 GAF.alert({
     title: '提示',
-    text: '这是一个 GAF 弹窗示例。',
-    buttons: [{ text: '知道了' }],
-    onClose: function () { /* 关闭后执行 */ }
+    text: '此为 GAF 弹窗示例。',
+    buttons: [{ text: '确定' }],
+    onClose: function () { /* 关闭后执行回调 */ }
 });
 
 // 富文本（html 仅接受可信内容）
@@ -233,12 +233,12 @@ GAF.alert({
     title: '关于',
     html: '由 &lt;a href="#"&gt;GAF&lt;/a&gt; 创建'
 });</pre>
-                <p><code>GAF.alert()</code> 返回控制器，提供 <code>el</code>、<code>backdrop</code> 与 <code>close()</code>；也支持 <code>closeText</code>、<code>stack</code> 等选项。旧版的 <code>alertOpen(id)</code>、<code>alertClose(id)</code>、<code>alertSideClose(id)</code> 仍然兼容。</p>
+                <p><code>GAF.alert()</code> 返回控制器，提供 <code>el</code>、<code>backdrop</code> 与 <code>close()</code>；同时支持 <code>closeText</code>、<code>stack</code> 等选项。旧版 <code>alertOpen(id)</code>、<code>alertClose(id)</code>、<code>alertSideClose(id)</code> 仍保持兼容。</p>
             </section>
 
             <section class="docs-section" id="backdrop">
                 <div class="side-title"><h2>遮罩层</h2></div>
-                <p>使用 <code>GAF.backdrop()</code> 可以创建独立的遮罩层；<code>GAF.closeAllBackdrops()</code> 可关闭所有由 JS 创建的遮罩。下面的按钮会显示一个遮罩，点击遮罩或按 Esc 可以关闭。</p>
+                <p>可通过 <code>GAF.backdrop()</code> 创建独立的遮罩层；<code>GAF.closeAllBackdrops()</code> 可关闭所有由 JavaScript 创建的遮罩。下方按钮将显示一个遮罩层，点击遮罩或按 Esc 键即可关闭。</p>
                 <p class="docs-actions">
                     <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-backdrop-btn" role="button"><strong>显示遮罩层</strong></a>
                 </p>
@@ -258,11 +258,11 @@ mask.destroy();</pre>
 
             <section class="docs-section" id="codeblock">
                 <div class="side-title"><h2>代码块</h2></div>
-                <p><code>.gaf-code</code> 提供等宽字体与横向滚动。声明 <code>gaf-code-classic="false"</code> 时会启用自动语法高亮，可用 <code>data-lang="html|css|js|plain"</code> 指定语言；本页所有示例代码块都使用了这种模式。</p>
+                <p><code>.gaf-code</code> 提供等宽字体与横向滚动效果。声明 <code>gaf-code-classic="false"</code> 后将启用自动语法高亮，并可通过 <code>data-lang="html|css|js|plain"</code> 指定语言；本页所有示例代码块均采用该模式。</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;pre class="gaf-code" gaf-code-classic="false" data-lang="js"&gt;
 GAF.init({ pinnedNav: true, stickyTopbar: '#topul' });
 &lt;/pre&gt;</pre>
-                <p>也可以用 <code>GAF.codeBlock()</code> 通过 JS 声明，并用返回的控制器更新内容：</p>
+                <p>亦可通过 <code>GAF.codeBlock()</code> 使用 JavaScript 声明，并通过返回的控制器更新内容：</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="js">var block = GAF.codeBlock({
     container: '#docs-code',
     lang: 'js',
@@ -270,12 +270,12 @@ GAF.init({ pinnedNav: true, stickyTopbar: '#topul' });
 });
 block.setCode('GAF.alert("Hello");', 'js');
 GAF.highlightCode();</pre>
-                <p>不声明 <code>gaf-code-classic="false"</code> 时保持经典兼容模式，沿用 <code>.trip</code>、<code>.nickname</code>、<code>.text</code> 的手册着色，不会修改原有内容。自动模式通过纯文本节点构建着色片段，避免 HTML 注入与转义问题。</p>
+                <p>不声明 <code>gaf-code-classic="false"</code> 时保持经典兼容模式，沿用 <code>.trip</code>、<code>.nickname</code>、<code>.text</code> 的手动着色，不会修改原有内容。自动模式通过纯文本节点构建着色片段，以避免 HTML 注入与转义问题。</p>
             </section>
 
             <section class="docs-section" id="input">
                 <div class="side-title"><h2>输入框</h2></div>
-                <p>输入框由 <code>.gaf-field</code> 容器、<code>.gafinput</code> 浮动标签和 <code>input.gaf</code> 组成，标签会自动与 placeholder 文本左对齐。既可以直接写 HTML，也可以用 <code>GAF.gafInput()</code> / <code>GAF.input()</code> 声明。</p>
+                <p>输入框由 <code>.gaf-field</code> 容器、<code>.gafinput</code> 浮动标签和 <code>input.gaf</code> 组成，标签将与 placeholder 文本左对齐。既可直接编写 HTML，也可通过 <code>GAF.gafInput()</code> / <code>GAF.input()</code> 声明。</p>
                 <div id="docs-input-demo"></div>
                 <p class="docs-actions">
                     <a onpointerdown="ripplet(arguments[0])" class="z" id="docs-input-read" role="button"><strong>读取输入值</strong></a>
@@ -285,24 +285,24 @@ GAF.highlightCode();</pre>
     id: 'my-input',
     label: 'Textarea',
     placeholder: 'Type something...',
-    onEnter: function (value) { /* 回车时触发 */ }
+    onEnter: function (value) { /* 按下回车时触发 */ }
 });
 field.getValue();
 field.setValue('Hello');</pre>
-                <p>也支持原生 HTML 结构：</p>
+                <p>同时支持原生 HTML 结构：</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;div class="gaf-field"&gt;
     &lt;label class="gafinput" for="my-input"&gt;Textarea&lt;/label&gt;
     &lt;input id="my-input" class="gaf" placeholder="Type something..."&gt;
 &lt;/div&gt;</pre>
-                <p><code>GAF.gafInput()</code> 还支持 <code>value</code>、<code>type</code>、<code>name</code>、<code>required</code>、<code>disabled</code>、<code>readOnly</code>、<code>maxLength</code>、<code>autocomplete</code>、<code>onInput</code>、<code>onChange</code>、<code>onFocus</code>、<code>onBlur</code>、<code>onKeyDown</code>、<code>onEnter</code> 等选项；控制器提供 <code>getValue()</code>、<code>setValue()</code>、<code>setLabel()</code>、<code>setPlaceholder()</code>、<code>setDisabled()</code>、<code>focus()</code> 与 <code>remove()</code>。</p>
+                <p><code>GAF.gafInput()</code> 亦支持 <code>value</code>、<code>type</code>、<code>name</code>、<code>required</code>、<code>disabled</code>、<code>readOnly</code>、<code>maxLength</code>、<code>autocomplete</code>、<code>onInput</code>、<code>onChange</code>、<code>onFocus</code>、<code>onBlur</code>、<code>onKeyDown</code>、<code>onEnter</code> 等选项；控制器提供 <code>getValue()</code>、<code>setValue()</code>、<code>setLabel()</code>、<code>setPlaceholder()</code>、<code>setDisabled()</code>、<code>focus()</code> 与 <code>remove()</code>。</p>
             </section>
 
             <section class="docs-section" id="chatinfo">
                 <div class="side-title"><h2>信息卡片</h2></div>
-                <p><code>div.chatinfo</code> 提供深色信息卡片容器，可配合 <code>.trip</code>、<code>.nickname</code>、<code>.text</code> 或 <code>.gaf-code</code> 使用；使用 <code>GAF.codeBlock({ wrap: true })</code> 时也会自动生成该容器。</p>
+                <p><code>div.chatinfo</code> 提供深色信息卡片容器，可配合 <code>.trip</code>、<code>.nickname</code>、<code>.text</code> 或 <code>.gaf-code</code> 使用；调用 <code>GAF.codeBlock({ wrap: true })</code> 时亦会自动生成该容器。</p>
                 <div class="chatinfo">
                     <span class="trip">// 信息卡片示例</span><br>
-                    <span class="nickname">GAF</span><span class="text"> 是一个纯静态前端组件库</span>
+                    <span class="nickname">GAF</span><span class="text"> 是纯静态前端组件库</span>
                 </div>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;div class="chatinfo"&gt;
     &lt;span class="trip"&gt;// 注释&lt;/span&gt;
@@ -312,10 +312,10 @@ field.setValue('Hello');</pre>
 
             <section class="docs-section" id="sidetitle">
                 <div class="side-title"><h2>节标题</h2></div>
-                <p><code>.side-title</code> 用于带主色左侧竖线的区块标题；<code>.side</code> 用于带同样强调线的侧边内容块。本页每个章节的标题都使用了 <code>.side-title</code>。</p>
+                <p><code>.side-title</code> 用于具有主色左侧竖线的区块标题；<code>.side</code> 用于具有相同强调线的侧边内容块。本页各章节标题均采用 <code>.side-title</code>。</p>
                 <div class="side">
                     <h3>示例内容块</h3>
-                    <p>这是一个使用 .side 的强调内容块。</p>
+                    <p>以下为使用 <code>.side</code> 的强调内容块示例。</p>
                 </div>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="html">&lt;div class="side-title"&gt;
     &lt;h2&gt;章节标题&lt;/h2&gt;
@@ -327,7 +327,7 @@ field.setValue('Hello');</pre>
 
             <section class="docs-section" id="tools">
                 <div class="side-title"><h2>初始化与工具</h2></div>
-                <p><code>GAF.init()</code> 可以在初始化时直接声明组件，避免逐项调用：</p>
+                <p><code>GAF.init()</code> 可在初始化时直接声明组件，无需逐项调用：</p>
                 <pre class="gaf-code" gaf-code-classic="false" data-lang="js">GAF.init({
     pinnedNav: true,
     stickyTopbar: '#topul',
@@ -339,7 +339,7 @@ field.setValue('Hello');</pre>
     codeBlocks: [],
     inputs: []
 });</pre>
-                <p>通用工具：<code>GAF.escapeHtml(str)</code>、<code>GAF.highlightCode(root)</code>、<code>GAF.fadeIn(el, speed)</code>、<code>GAF.fadeOut(el, speed, onDone)</code>、<code>GAF.aHref(url)</code>、<code>GAF.refresh()</code>、<code>GAF.adjustIframe()</code>、<code>GAF.sleep(ms)</code>。为兼容旧页面，全局的 <code>openNav()</code>、<code>closeNav()</code>、<code>toggleNav()</code>、<code>isNavOpen()</code>、<code>alert()</code>、<code>alertOpen()</code>、<code>alertClose()</code>、<code>alertSideClose()</code> 也仍然可用。</p>
+                <p>通用工具函数包括：<code>GAF.escapeHtml(str)</code>、<code>GAF.highlightCode(root)</code>、<code>GAF.fadeIn(el, speed)</code>、<code>GAF.fadeOut(el, speed, onDone)</code>、<code>GAF.aHref(url)</code>、<code>GAF.refresh()</code>、<code>GAF.adjustIframe()</code>、<code>GAF.sleep(ms)</code>。为兼容旧版页面，全局函数 <code>openNav()</code>、<code>closeNav()</code>、<code>toggleNav()</code>、<code>isNavOpen()</code>、<code>alert()</code>、<code>alertOpen()</code>、<code>alertClose()</code>、<code>alertSideClose()</code> 仍可继续使用。</p>
             </section>
         </main>
 
@@ -404,7 +404,7 @@ field.setValue('Hello');</pre>
                     alertBtn.addEventListener('click', function () {
                         GAF.alert({
                             title: '按钮示例',
-                            text: '这是通过 GAF.alert() 创建的弹窗。'
+                            text: '该弹窗通过 GAF.alert() 创建。'
                         });
                     });
                 }
@@ -415,12 +415,12 @@ field.setValue('Hello');</pre>
                     alertHtmlBtn.addEventListener('click', function () {
                         GAF.alert({
                             title: '关于',
-                            html: 'GS App Frame（GAF）是一款轻量、简洁的网页 UI 框架。'
+                            html: 'GS App Frame（GAF）是一款轻量、类 Material Design 的网页 UI 框架。'
                         });
                     });
                 }
 
-                // 遮罩层：预声明一个可重复使用的遮罩。
+                // 遮罩层：预声明一个可重复使用的遮罩层。
                 var docsBackdrop = GAF.backdrop({
                     open: false,
                     zIndex: 114520,
@@ -435,7 +435,7 @@ field.setValue('Hello');</pre>
                     });
                 }
 
-                // 输入框：通过 JS 声明。
+                // 输入框：通过 JavaScript 声明。
                 var docsInput = GAF.gafInput({
                     container: '#docs-input-demo',
                     id: 'docs-input',
@@ -446,8 +446,8 @@ field.setValue('Hello');</pre>
                 if (inputReadBtn) {
                     inputReadBtn.addEventListener('click', function () {
                         GAF.alert({
-                            title: '输入框的值',
-                            text: docsInput.getValue() || '（空）'
+                            title: '输入框当前值',
+                            text: docsInput.getValue() || '（空值）'
                         });
                     });
                 }
